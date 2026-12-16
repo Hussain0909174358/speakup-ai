@@ -1,129 +1,62 @@
 
-/* SpeakUp AI - Main Design */
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpeakUp AI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+    <header>
+        <h1>SpeakUp AI</h1>
+        <p>Your Personal English Learning Partner</p>
+    </header>
 
-body {
-    font-family: Arial, sans-serif;
-    background: #0b1020;
-    color: #ffffff;
-    min-height: 100vh;
-    padding: 25px;
-}
+    <main>
+        <h2>Practice Your English</h2>
+        <p>Start a conversation and improve your English every day.</p>
 
-header {
-    text-align: center;
-    padding: 35px 15px;
-    background: linear-gradient(135deg, #18264b, #512b80);
-    border-radius: 20px;
-    margin-bottom: 30px;
-    box-shadow: 0 8px 30px rgba(80, 60, 180, 0.2);
-}
+        <div id="chat-box">
+            <p>Hello! I'm your AI English teacher.</p>
+            <p>What would you like to talk about today?</p>
+        </div>
 
-header h1 {
-    font-size: 38px;
-    color: #8bafff;
-    margin-bottom: 12px;
-}
+        <div id="composer">
 
-header p {
-    color: #d4dcf5;
-    font-size: 16px;
-}
+            <button id="mic-btn" type="button"
+                aria-label="Start voice conversation">
+                <span>🎤</span>
+            </button>
 
-main {
-    max-width: 700px;
-    margin: auto;
-    background: #151d32;
-    padding: 30px;
-    border-radius: 20px;
-    border: 1px solid #293858;
-}
+            <button id="dictation-btn" type="button"
+                aria-label="Dictate a message">
+                <span>🎙️</span>
+            </button>
 
-main h2 {
-    color: #9bafff;
-    margin-bottom: 15px;
-    font-size: 26px;
-}
+            <input
+                type="text"
+                id="user-input"
+                placeholder="Message SpeakUp AI..."
+            >
 
-main > p {
-    color: #b8c3dc;
-    line-height: 1.6;
-    margin-bottom: 25px;
-}
+            <button id="send-btn" type="button">
+                Send
+            </button>
 
-#chat-box {
-    background: #0d1528;
-    min-height: 220px;
-    padding: 20px;
-    border-radius: 15px;
-    border: 1px solid #34456b;
-    margin-bottom: 20px;
-}
+        </div>
 
-#chat-box p {
-    background: #26385f;
-    padding: 13px;
-    border-radius: 12px;
-    margin-bottom: 12px;
-    line-height: 1.5;
-    color: #ffffff;
-}
+        <button id="stop-mic-btn" type="button" disabled>
+            Stop Listening
+        </button>
 
-#user-input {
-    width: 75%;
-    padding: 15px;
-    border-radius: 10px;
-    border: 1px solid #526b9e;
-    background: #0d1528;
-    color: white;
-    font-size: 15px;
-    outline: none;
-}
+        <p id="voice-status" aria-live="polite">
+            Voice is ready.
+        </p>
 
-#user-input:focus {
-    border-color: #8bafff;
-}
+    </main>
 
-#send-btn {
-    padding: 15px 22px;
-    border: none;
-    border-radius: 10px;
-    background: linear-gradient(135deg, #657cff, #a05cff);
-    color: white;
-    font-weight: bold;
-    cursor: pointer;
-    margin-left: 5px;
-}
-
-#send-btn:hover {
-    opacity: 0.85;
-}
-
-@media (max-width: 500px) {
-    body {
-        padding: 12px;
-    }
-
-    header h1 {
-        font-size: 30px;
-    }
-
-    main {
-        padding: 18px;
-    }
-
-    #user-input {
-        width: 100%;
-        margin-bottom: 12px;
-    }
-
-    #send-btn {
-        width: 100%;
-        margin-left: 0;
-    }
-}
+    <script src="script.js"></script>
+</body>
+</html>
