@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -29,6 +30,20 @@
         >
 
         <button id="send-btn">Send</button>
+
+        <div id="voice-controls">
+            <button id="mic-btn" type="button">
+                🎤 Start Speaking
+            </button>
+
+            <button id="stop-mic-btn" type="button" disabled>
+                ⏹ Stop Listening
+            </button>
+
+            <p id="voice-status" aria-live="polite">
+                Voice is ready.
+            </p>
+        </div>
     </main>
 
     <script src="script.js"></script>
