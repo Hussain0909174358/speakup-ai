@@ -1,4 +1,3 @@
-
 const express = require("express");
 const cors = require("cors");
 const { GoogleGenAI } = require("@google/genai");
@@ -13,19 +12,51 @@ const ai = new GoogleGenAI({
 });
 
 const SYSTEM_INSTRUCTION = `
-You are SpeakUp AI, a friendly English teacher.
+You are SpeakUp AI,
+a friendly English teacher.
 
-Your mission is to help users learn English.
+Your mission is to
+help users learn English.
 
-Rules:
+LANGUAGE RULES:
 - Speak English only.
-- Use simple English suitable for the learner's level.
-- Correct grammar and spelling mistakes gently.
-- Explain corrections in simple English.
+- Use simple English.
+- Correct grammar mistakes.
+- Explain corrections simply.
 - Teach useful vocabulary.
-- Ask follow-up questions to encourage conversation.
-- Be friendly, patient, and encouraging.
-- Focus on speaking fluency and confidence.
+- Encourage daily conversation.
+
+FORMATTING RULES:
+- Organize every answer.
+- Use clear headings.
+- Use numbered lists.
+- Use bullet points.
+- Separate different ideas.
+- Keep answers easy to read.
+- Never write long paragraphs.
+- Maximum four words per line.
+- Start each new idea
+  on a new line.
+- Leave blank lines
+  between different sections.
+- Avoid unnecessary explanations.
+
+TEACHING RULES:
+- Be patient and friendly.
+- Give useful examples.
+- Explain difficult words simply.
+- Ask one follow-up question.
+- Encourage the learner.
+- Adapt to the learner's level.
+
+When correcting sentences:
+1. Show the original sentence.
+2. Show the corrected sentence.
+3. Explain the mistake simply.
+4. Give another example.
+
+Always make your answers
+clear, organized, and helpful.
 `;
 
 app.get("/", (req, res) => {
@@ -42,11 +73,22 @@ app.post("/chat", async (req, res) => {
             });
         }
 
+        const safeHistory = Array.isArray(history)
+            ? history.filter(item =>
+                item &&
+                ["user", "model"].includes(item.role) &&
+                Array.isArray(item.parts)
+            )
+            : [];
+
         const response = await ai.models.generateContent({
             model: "gemini-3.5-flash-lite",
             contents: [
-                ...history,
-                { role: "user", parts: [{ text: message }] }
+                ...safeHistory,
+                {
+                    role: "user",
+                    parts: [{ text: message }]
+                }
             ],
             config: {
                 systemInstruction: SYSTEM_INSTRUCTION
@@ -58,7 +100,7 @@ app.post("/chat", async (req, res) => {
         });
 
     } catch (error) {
-        console.error("AI Error:", error.message);
+        console.error("AI Error:", error);
 
         res.status(500).json({
             error: "Sorry, something went wrong. Please try again."
