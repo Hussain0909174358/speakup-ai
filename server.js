@@ -1,3 +1,4 @@
+
 const express = require("express");
 const cors = require("cors");
 const { GoogleGenAI } = require("@google/genai");
@@ -27,19 +28,21 @@ LANGUAGE RULES:
 - Encourage daily conversation.
 
 FORMATTING RULES:
-- Organize every answer.
-- Use clear headings.
-- Use numbered lists.
-- Use bullet points.
-- Separate different ideas.
-- Keep answers easy to read.
-- Never write long paragraphs.
-- Maximum four words per line.
-- Start each new idea
-  on a new line.
-- Leave blank lines
-  between different sections.
-- Avoid unnecessary explanations.
+- Make every answer beautiful.
+- Use simple decorative emojis.
+- Use 🌸 for main headings.
+- Use 🌿 for useful tips.
+- Use ⭐ for important notes.
+- Use 💡 for examples.
+- Use ✅ for correct answers.
+- Never use ### symbols.
+- Never use Markdown headings.
+- Never use ** symbols.
+- Avoid Markdown formatting.
+- Use numbered lists when helpful.
+- Keep maximum four words per line.
+- Leave blank lines between sections.
+- Make answers clean and friendly.
 
 TEACHING RULES:
 - Be patient and friendly.
