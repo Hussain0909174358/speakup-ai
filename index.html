@@ -4,48 +4,120 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SpeakUp AI</title>
+    <meta name="theme-color" content="#0B1020">
+    <title>SpeakUp AI Premium</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <header>
-        <h1>SpeakUp AI</h1>
-        <p>Your Personal English Learning Partner</p>
-    </header>
+    <div class="app-container">
 
-    <main>
-        <h2>Practice Your English</h2>
-        <p>Start a conversation and improve your English every day.</p>
+        <header class="top-header">
+            <div class="brand">
+                <div class="brand-icon">🎓</div>
+                <div>
+                    <h1>SpeakUp AI</h1>
+                    <span>PREMIUM ENGLISH LEARNING</span>
+                </div>
+            </div>
 
-        <div id="chat-box">
-            <p>Hello! I'm your AI English teacher.</p>
-            <p>What would you like to talk about today?</p>
-        </div>
+            <div class="online-status">
+                <span class="status-dot"></span>
+                Online
+            </div>
+        </header>
 
-        <input
-            type="text"
-            id="user-input"
-            placeholder="Type your message..."
-        >
+        <main>
 
-        <button id="send-btn">Send</button>
+            <section class="welcome-section">
+                <span class="welcome-label">YOUR PERSONAL AI TEACHER</span>
 
-        <div id="voice-controls">
-            <button id="mic-btn" type="button">
-                🎤 Start Speaking
-            </button>
+                <h2>Your English Journey</h2>
 
-            <button id="stop-mic-btn" type="button" disabled>
-                ⏹ Stop Listening
-            </button>
+                <p>
+                    Practice English.
+                    Build confidence.
+                    Speak naturally.
+                </p>
+            </section>
 
-            <p id="voice-status" aria-live="polite">
-                Voice is ready.
-            </p>
-        </div>
-    </main>
+            <section class="chat-section">
+
+                <div class="chat-heading">
+                    <div class="teacher-avatar">✦</div>
+
+                    <div>
+                        <h3>AI English Teacher</h3>
+                        <span>Your learning partner</span>
+                    </div>
+                </div>
+
+                <div id="chat-box">
+                    <p>Hello! Welcome back.</p>
+                    <p>What would you like to learn today?</p>
+                </div>
+
+            </section>
+
+            <section class="composer-section">
+
+                <div id="composer">
+
+                    <button
+                        id="mic-btn"
+                        type="button"
+                        aria-label="Start voice conversation"
+                        title="Voice conversation">
+                        <span>✦</span>
+                    </button>
+
+                    <button
+                        id="dictation-btn"
+                        type="button"
+                        aria-label="Dictate a message"
+                        title="Speech to text">
+                        🎙
+                    </button>
+
+                    <input
+                        type="text"
+                        id="user-input"
+                        placeholder="Message SpeakUp AI..."
+                        autocomplete="off"
+                    >
+
+                    <button
+                        id="send-btn"
+                        type="button"
+                        aria-label="Send message">
+                        ↑
+                    </button>
+
+                </div>
+
+                <button
+                    id="stop-mic-btn"
+                    type="button"
+                    disabled>
+                    Stop Listening
+                </button>
+
+                <p id="voice-status" aria-live="polite">
+                    Your AI teacher is ready.
+                </p>
+
+            </section>
+
+            <footer>
+                <p>Powered by AI</p>
+                <span>Learn something new every day ✨</span>
+            </footer>
+
+        </main>
+
+    </div>
 
     <script src="script.js"></script>
+
 </body>
 </html>
