@@ -6,6 +6,45 @@
     <meta name="theme-color" content="#0B1020">
     <title>SpeakUp AI Premium</title>
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        .did-teacher-section {
+            width: 100%;
+            max-width: 650px;
+            margin: 24px auto;
+            padding: 16px;
+            box-sizing: border-box;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 20px;
+            background: rgba(255,255,255,0.04);
+        }
+
+        .did-teacher-heading {
+            margin: 0 0 14px;
+            color: #ffffff;
+            font-size: 17px;
+            text-align: center;
+        }
+
+        #did-avatar-container {
+            width: 100%;
+            min-height: 360px;
+            overflow: hidden;
+            border-radius: 14px;
+            background: #111827;
+        }
+
+        @media (max-width: 600px) {
+            .did-teacher-section {
+                padding: 10px;
+                margin: 16px auto;
+            }
+
+            #did-avatar-container {
+                min-height: 300px;
+            }
+        }
+    </style>
 </head>
 <body>
 
@@ -36,6 +75,12 @@
                     Build confidence.
                     Speak naturally.
                 </p>
+            </section>
+
+            <!-- D-ID TEACHER AREA -->
+            <section class="did-teacher-section">
+                <h3 class="did-teacher-heading">Meet Your AI Teacher</h3>
+                <div id="did-avatar-container"></div>
             </section>
 
             <section class="chat-section">
@@ -197,19 +242,17 @@
     <!-- SPEAKUP AI JAVASCRIPT -->
     <script src="script.js"></script>
 
-    <!-- D-ID AI AVATAR -->
+    <!-- D-ID EMBED -->
     <script
         type="module"
         src="https://agent.d-id.com/v2/index.js"
-        data-mode="fabio"
+        data-mode="full"
         data-client-key="ck_rN4GYPcCkZDY7ZG12w4jr"
         data-agent-id="v2_agt_nFWkYC7x"
         data-name="did-agent"
         data-monitor="true"
         data-light-mode="false"
-        data-orientation="horizontal"
-        data-position="right"
-        data-open-mode="compact">
+        data-target-id="did-avatar-container">
     </script>
 
 </body>
