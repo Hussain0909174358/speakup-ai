@@ -14,20 +14,68 @@ let history = [];
 const MAX_HISTORY_MESSAGES = 20;
 
 let recognition = null;
-let voiceMode = false;
 let recognitionMode = null;
+let selectedVoice = null;
 
-// Speech recognition support
+// Speech recognition
 const SpeechRecognition =
     window.SpeechRecognition ||
     window.webkitSpeechRecognition;
 
 if (SpeechRecognition) {
     recognition = new SpeechRecognition();
-
     recognition.lang = "en-US";
     recognition.continuous = false;
     recognition.interimResults = false;
+}
+
+// Select a male American English voice
+function selectMaleVoice() {
+    if (!("speechSynthesis" in window)) {
+        return;
+    }
+
+    const voices = window.speechSynthesis.getVoices();
+
+    const americanVoices = voices.filter(voice =>
+        voice.lang &&
+        voice.lang.toLowerCase().startsWith("en-us")
+    );
+
+    const maleVoiceNames = [
+        "david",
+        "guy",
+        "christopher",
+        "eric",
+        "roger",
+        "brian",
+        "aaron",
+        "andrew"
+    ];
+
+    selectedVoice =
+        americanVoices.find(voice =>
+            maleVoiceNames.some(name =>
+                voice.name.toLowerCase().includes(name)
+            )
+        ) ||
+        americanVoices.find(voice =>
+            /male|masculine/i.test(voice.name)
+        ) ||
+        americanVoices[0] ||
+        voices.find(voice =>
+            voice.lang &&
+            voice.lang.toLowerCase().startsWith("en")
+        ) ||
+        null;
+}
+
+// Load available voices
+if ("speechSynthesis" in window) {
+    selectMaleVoice();
+
+    window.speechSynthesis.onvoiceschanged =
+        selectMaleVoice;
 }
 
 // Format AI replies
@@ -43,12 +91,11 @@ function formatAIReply(text) {
     return cleanText
         .split("\n")
         .map(originalLine => {
-            const words = originalLine.trim().split(/\s+/);
-
             if (!originalLine.trim()) {
                 return "";
             }
 
+            const words = originalLine.trim().split(/\s+/);
             const lines = [];
 
             for (let i = 0; i < words.length; i += 4) {
@@ -90,12 +137,18 @@ function speakReply(text) {
 
     window.speechSynthesis.cancel();
 
+    selectMaleVoice();
+
     const speech = new SpeechSynthesisUtterance(text);
 
     speech.lang = "en-US";
-    speech.rate = 0.9;
-    speech.pitch = 1;
+    speech.rate = 0.94;
+    speech.pitch = 0.88;
     speech.volume = 1;
+
+    if (selectedVoice) {
+        speech.voice = selectedVoice;
+    }
 
     speech.onstart = function() {
         voiceStatus.textContent =
@@ -132,20 +185,17 @@ async function sendMessage(messageOverride, speakResponse = false) {
     sendButton.disabled = true;
 
     const loadingMessage = document.createElement("p");
-
     loadingMessage.textContent = "AI Teacher: Thinking...";
-    chatBox.appendChild(loadingMessage);
 
+    chatBox.appendChild(loadingMessage);
     chatBox.scrollTop = chatBox.scrollHeight;
 
     try {
         const response = await fetch(API_URL, {
             method: "POST",
-
             headers: {
                 "Content-Type": "application/json"
             },
-
             body: JSON.stringify({
                 message: message,
                 history: history
@@ -166,10 +216,8 @@ async function sendMessage(messageOverride, speakResponse = false) {
             throw new Error("The AI returned an empty reply.");
         }
 
-        // Display AI response
         addMessage(data.reply, "ai");
 
-        // Save conversation history
         history.push(
             {
                 role: "user",
@@ -185,7 +233,6 @@ async function sendMessage(messageOverride, speakResponse = false) {
             history = history.slice(-MAX_HISTORY_MESSAGES);
         }
 
-        // Read response aloud when voice mode is active
         if (speakResponse) {
             speakReply(data.reply);
         }
@@ -213,7 +260,6 @@ function startListening(mode) {
     if (!recognition) {
         voiceStatus.textContent =
             "Speech recognition is not supported. Try Chrome.";
-
         return;
     }
 
@@ -227,7 +273,6 @@ function startListening(mode) {
     }
 
     recognitionMode = mode;
-    voiceMode = mode === "conversation";
 
     micButton.disabled = true;
     dictationButton.disabled = true;
@@ -242,6 +287,7 @@ function startListening(mode) {
         recognition.start();
     } catch (error) {
         resetListening();
+
         voiceStatus.textContent =
             "Could not start microphone. Try again.";
 
@@ -249,9 +295,8 @@ function startListening(mode) {
     }
 }
 
-// Speech recognition result
+// Speech recognition events
 if (recognition) {
-
     recognition.onresult = function(event) {
         const transcript =
             event.results[0][0].transcript.trim();
@@ -307,7 +352,6 @@ if (recognition) {
 // Reset microphone controls
 function resetListening() {
     recognitionMode = null;
-    voiceMode = false;
 
     micButton.disabled = false;
     dictationButton.disabled = false;
