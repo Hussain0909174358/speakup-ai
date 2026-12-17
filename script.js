@@ -78,30 +78,20 @@ if ("speechSynthesis" in window) {
         selectMaleVoice;
 }
 
-// Format AI replies: six words per line
+// Clean AI response while preserving paragraphs and lists
 function formatAIReply(text) {
-    const cleanText = text
-        .replace(/\*\*/g, "")
-        .replace(/\*/g, "")
-        .replace(/__/g, "")
-        .replace(/`/g, "")
+    return text
+        .replace(/\r\n/g, "\n")
+        .replace(/\r/g, "\n")
+        .replace(/\*\*(.*?)\*\*/g, "$1")
+        .replace(/__(.*?)__/g, "$1")
+        .replace(/\*(.*?)\*/g, "$1")
+        .replace(/_(.*?)_/g, "$1")
+        .replace(/`([^`]+)`/g, "$1")
         .replace(/^#{1,6}\s*/gm, "")
-        .replace(/\n+/g, " ")
-        .replace(/\s+/g, " ")
+        .replace(/[ \t]+/g, " ")
+        .replace(/\n{3,}/g, "\n\n")
         .trim();
-
-    if (!cleanText) {
-        return "";
-    }
-
-    const words = cleanText.split(" ");
-    const lines = [];
-
-    for (let i = 0; i < words.length; i += 6) {
-        lines.push(words.slice(i, i + 6).join(" "));
-    }
-
-    return lines.join("\n");
 }
 
 // Prepare text for smoother speech
@@ -131,7 +121,9 @@ function addMessage(message, sender) {
         formattedMessage;
 
     paragraph.style.whiteSpace = "pre-wrap";
-    paragraph.style.lineHeight = "1.7";
+    paragraph.style.lineHeight = "1.8";
+    paragraph.style.marginBottom = "16px";
+    paragraph.style.overflowWrap = "anywhere";
 
     chatBox.appendChild(paragraph);
     chatBox.scrollTop = chatBox.scrollHeight;
