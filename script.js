@@ -29,7 +29,7 @@ if (SpeechRecognition) {
     recognition.interimResults = false;
 }
 
-// Select a male American English voice
+// Select a male American English voice when available
 function selectMaleVoice() {
     if (!("speechSynthesis" in window)) {
         return;
@@ -78,7 +78,7 @@ if ("speechSynthesis" in window) {
         selectMaleVoice;
 }
 
-// Format AI replies
+// Format AI replies for display
 function formatAIReply(text) {
     const cleanText = text
         .replace(/\*\*/g, "")
@@ -105,6 +105,21 @@ function formatAIReply(text) {
             return lines.join("\n");
         })
         .join("\n");
+}
+
+// Prepare text for smoother speech
+function prepareSpeechText(text) {
+    return text
+        .replace(/\*\*/g, "")
+        .replace(/\*/g, "")
+        .replace(/__/g, "")
+        .replace(/`/g, "")
+        .replace(/^#{1,6}\s*/gm, "")
+        .replace(/\n+/g, " ")
+        .replace(/\s+/g, " ")
+        .replace(/\s*([,;:])\s*/g, "$1 ")
+        .replace(/\s*([.!?])\s*/g, "$1 ")
+        .trim();
 }
 
 // Display messages
@@ -139,11 +154,18 @@ function speakReply(text) {
 
     selectMaleVoice();
 
-    const speech = new SpeechSynthesisUtterance(text);
+    const naturalText = prepareSpeechText(text);
+
+    if (!naturalText) {
+        return;
+    }
+
+    const speech =
+        new SpeechSynthesisUtterance(naturalText);
 
     speech.lang = "en-US";
-    speech.rate = 0.94;
-    speech.pitch = 0.88;
+    speech.rate = 1.0;
+    speech.pitch = 0.9;
     speech.volume = 1;
 
     if (selectedVoice) {
