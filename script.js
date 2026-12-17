@@ -86,25 +86,22 @@ function formatAIReply(text) {
         .replace(/__/g, "")
         .replace(/`/g, "")
         .replace(/^#{1,6}\s*/gm, "")
+        .replace(/\n+/g, " ")
+        .replace(/\s+/g, " ")
         .trim();
 
-    return cleanText
-        .split("\n")
-        .map(originalLine => {
-            if (!originalLine.trim()) {
-                return "";
-            }
+    if (!cleanText) {
+        return "";
+    }
 
-            const words = originalLine.trim().split(/\s+/);
-            const lines = [];
+    const words = cleanText.split(" ");
+    const lines = [];
 
-            for (let i = 0; i < words.length; i += 6) {
-                lines.push(words.slice(i, i + 6).join(" "));
-            }
+    for (let i = 0; i < words.length; i += 6) {
+        lines.push(words.slice(i, i + 6).join(" "));
+    }
 
-            return lines.join("\n");
-        })
-        .join("\n");
+    return lines.join("\n");
 }
 
 // Prepare text for smoother speech
@@ -117,8 +114,6 @@ function prepareSpeechText(text) {
         .replace(/^#{1,6}\s*/gm, "")
         .replace(/\n+/g, " ")
         .replace(/\s+/g, " ")
-        .replace(/\s*([,;:])\s*/g, "$1 ")
-        .replace(/\s*([.!?])\s*/g, "$1 ")
         .trim();
 }
 
