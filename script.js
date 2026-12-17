@@ -8,6 +8,15 @@ const dictationButton = document.getElementById("dictation-btn");
 const stopMicButton = document.getElementById("stop-mic-btn");
 const voiceStatus = document.getElementById("voice-status");
 
+const voiceScreen = document.getElementById("voice-screen");
+const voiceOrb = document.getElementById("voice-orb");
+const voiceScreenStatus = document.getElementById("voice-screen-status");
+
+const closeVoiceButton = document.getElementById("close-voice-btn");
+const endVoiceButton = document.getElementById("voice-end-btn");
+const muteVoiceButton = document.getElementById("voice-mute-btn");
+const restartVoiceButton = document.getElementById("voice-restart-btn");
+
 const API_URL = "https://speakup-ai-jzr7.onrender.com/chat";
 
 let history = [];
@@ -17,19 +26,31 @@ let recognition = null;
 let recognitionMode = null;
 let selectedVoice = null;
 
-// Speech recognition
+let voiceSessionActive = false;
+let voiceMuted = false;
+let waitingForAI = false;
+let recognitionStarting = false;
+
+// =================================
+// SPEECH RECOGNITION
+// =================================
+
 const SpeechRecognition =
     window.SpeechRecognition ||
     window.webkitSpeechRecognition;
 
 if (SpeechRecognition) {
     recognition = new SpeechRecognition();
+
     recognition.lang = "en-US";
     recognition.continuous = false;
     recognition.interimResults = false;
 }
 
-// Select a male American English voice when available
+// =================================
+// SELECT MALE AMERICAN VOICE
+// =================================
+
 function selectMaleVoice() {
     if (!("speechSynthesis" in window)) {
         return;
@@ -70,7 +91,6 @@ function selectMaleVoice() {
         null;
 }
 
-// Load available voices
 if ("speechSynthesis" in window) {
     selectMaleVoice();
 
@@ -78,7 +98,10 @@ if ("speechSynthesis" in window) {
         selectMaleVoice;
 }
 
-// Clean AI response while preserving paragraphs and lists
+// =================================
+// FORMAT AI REPLIES
+// =================================
+
 function formatAIReply(text) {
     return text
         .replace(/\r\n/g, "\n")
@@ -94,7 +117,6 @@ function formatAIReply(text) {
         .trim();
 }
 
-// Prepare text for smoother speech
 function prepareSpeechText(text) {
     return text
         .replace(/\*\*/g, "")
@@ -107,7 +129,10 @@ function prepareSpeechText(text) {
         .trim();
 }
 
-// Display messages
+// =================================
+// DISPLAY MESSAGES
+// =================================
+
 function addMessage(message, sender) {
     const paragraph = document.createElement("p");
 
@@ -129,11 +154,161 @@ function addMessage(message, sender) {
     chatBox.scrollTop = chatBox.scrollHeight;
 }
 
-// Speak AI response
+// =================================
+// VOICE SCREEN STATUS
+// =================================
+
+function setVoiceState(state, message) {
+    if (!voiceScreen) {
+        return;
+    }
+
+    voiceScreen.classList.remove(
+        "listening",
+        "speaking",
+        "muted"
+    );
+
+    if (state) {
+        voiceScreen.classList.add(state);
+    }
+
+    if (message) {
+        voiceScreenStatus.textContent = message;
+    }
+}
+
+// =================================
+// START VOICE CONVERSATION SCREEN
+// =================================
+
+function openVoiceScreen() {
+    voiceSessionActive = true;
+    voiceMuted = false;
+    waitingForAI = false;
+
+    voiceScreen.hidden = false;
+
+    document.body.style.overflow = "hidden";
+
+    setVoiceState(
+        "",
+        "Connecting to your AI teacher..."
+    );
+
+    startConversationListening();
+}
+
+// =================================
+// CLOSE VOICE CONVERSATION
+// =================================
+
+function closeVoiceScreen() {
+    voiceSessionActive = false;
+    voiceMuted = false;
+    waitingForAI = false;
+    recognitionStarting = false;
+
+    if (recognition) {
+        recognitionMode = null;
+
+        try {
+            recognition.stop();
+        } catch (error) {
+            console.log(error);
+        }
+    }
+
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+    }
+
+    voiceScreen.hidden = true;
+
+    document.body.style.overflow = "";
+
+    setVoiceState("", "Ready to talk?");
+
+    voiceStatus.textContent =
+        "Your AI teacher is ready.";
+
+    resetListening();
+}
+
+// =================================
+// START CONVERSATION LISTENING
+// =================================
+
+function startConversationListening() {
+    if (!voiceSessionActive || voiceMuted || waitingForAI) {
+        return;
+    }
+
+    if (!recognition) {
+        setVoiceState(
+            "muted",
+            "Speech recognition is not supported. Try Chrome."
+        );
+
+        voiceStatus.textContent =
+            "Speech recognition is not supported. Try Chrome.";
+
+        return;
+    }
+
+    if (recognitionMode !== null || recognitionStarting) {
+        return;
+    }
+
+    recognitionMode = "conversation";
+    recognitionStarting = true;
+
+    micButton.disabled = true;
+    dictationButton.disabled = true;
+    stopMicButton.disabled = false;
+
+    muteVoiceButton.disabled = false;
+
+    setVoiceState(
+        "listening",
+        "Listening... Speak English now."
+    );
+
+    voiceStatus.textContent =
+        "Listening... Speak English now.";
+
+    try {
+        recognition.start();
+    } catch (error) {
+        recognitionStarting = false;
+        recognitionMode = null;
+
+        setVoiceState(
+            "muted",
+            "Could not start microphone. Try again."
+        );
+
+        voiceStatus.textContent =
+            "Could not start microphone. Try again.";
+
+        console.error("Microphone Error:", error);
+    }
+}
+
+// =================================
+// SPEAK AI RESPONSE
+// =================================
+
 function speakReply(text) {
     if (!("speechSynthesis" in window)) {
         voiceStatus.textContent =
             "Voice playback is not supported.";
+
+        if (voiceSessionActive && !voiceMuted) {
+            waitingForAI = false;
+            startConversationListening();
+        }
+
         return;
     }
 
@@ -144,6 +319,12 @@ function speakReply(text) {
     const naturalText = prepareSpeechText(text);
 
     if (!naturalText) {
+        waitingForAI = false;
+
+        if (voiceSessionActive && !voiceMuted) {
+            startConversationListening();
+        }
+
         return;
     }
 
@@ -162,22 +343,67 @@ function speakReply(text) {
     speech.onstart = function() {
         voiceStatus.textContent =
             "AI Teacher is speaking...";
+
+        if (voiceSessionActive) {
+            setVoiceState(
+                "speaking",
+                "AI Teacher is speaking..."
+            );
+        }
     };
 
     speech.onend = function() {
         voiceStatus.textContent =
             "Your AI teacher is ready.";
+
+        if (voiceSessionActive) {
+            waitingForAI = false;
+
+            if (!voiceMuted) {
+                setVoiceState(
+                    "",
+                    "Your turn. Speak now."
+                );
+
+                setTimeout(() => {
+                    startConversationListening();
+                }, 350);
+            } else {
+                setVoiceState(
+                    "muted",
+                    "Microphone is off."
+                );
+            }
+        }
     };
 
     speech.onerror = function() {
         voiceStatus.textContent =
             "Voice playback failed.";
+
+        if (voiceSessionActive) {
+            waitingForAI = false;
+
+            if (!voiceMuted) {
+                setVoiceState(
+                    "",
+                    "Your turn. Speak now."
+                );
+
+                setTimeout(() => {
+                    startConversationListening();
+                }, 500);
+            }
+        }
     };
 
     window.speechSynthesis.speak(speech);
 }
 
-// Send message to AI
+// =================================
+// SEND MESSAGE TO AI
+// =================================
+
 async function sendMessage(messageOverride, speakResponse = false) {
     const message =
         typeof messageOverride === "string"
@@ -202,9 +428,11 @@ async function sendMessage(messageOverride, speakResponse = false) {
     try {
         const response = await fetch(API_URL, {
             method: "POST",
+
             headers: {
                 "Content-Type": "application/json"
             },
+
             body: JSON.stringify({
                 message: message,
                 history: history
@@ -222,7 +450,9 @@ async function sendMessage(messageOverride, speakResponse = false) {
         }
 
         if (!data.reply) {
-            throw new Error("The AI returned an empty reply.");
+            throw new Error(
+                "The AI returned an empty reply."
+            );
         }
 
         addMessage(data.reply, "ai");
@@ -259,16 +489,35 @@ async function sendMessage(messageOverride, speakResponse = false) {
 
         console.error("Chat Error:", error);
 
+        if (speakResponse && voiceSessionActive) {
+            waitingForAI = false;
+
+            if (!voiceMuted) {
+                setVoiceState(
+                    "",
+                    "Please try speaking again."
+                );
+
+                setTimeout(() => {
+                    startConversationListening();
+                }, 800);
+            }
+        }
+
     } finally {
         sendButton.disabled = false;
     }
 }
 
-// Start speech recognition
+// =================================
+// START DICTATION
+// =================================
+
 function startListening(mode) {
     if (!recognition) {
         voiceStatus.textContent =
             "Speech recognition is not supported. Try Chrome.";
+
         return;
     }
 
@@ -276,25 +525,24 @@ function startListening(mode) {
         return;
     }
 
-    if (recognitionMode !== null) {
-        recognition.stop();
+    if (recognitionMode !== null || recognitionStarting) {
         return;
     }
 
     recognitionMode = mode;
+    recognitionStarting = true;
 
     micButton.disabled = true;
     dictationButton.disabled = true;
     stopMicButton.disabled = false;
 
     voiceStatus.textContent =
-        mode === "conversation"
-            ? "Listening... Speak English now."
-            : "Dictation is listening...";
+        "Dictation is listening...";
 
     try {
         recognition.start();
     } catch (error) {
+        recognitionStarting = false;
         resetListening();
 
         voiceStatus.textContent =
@@ -304,11 +552,31 @@ function startListening(mode) {
     }
 }
 
-// Speech recognition events
+// =================================
+// SPEECH RECOGNITION EVENTS
+// =================================
+
 if (recognition) {
+
+    recognition.onstart = function() {
+        recognitionStarting = false;
+
+        if (recognitionMode === "conversation") {
+            setVoiceState(
+                "listening",
+                "Listening... Speak English now."
+            );
+        }
+
+        if (recognitionMode === "dictation") {
+            voiceStatus.textContent =
+                "Dictation is listening...";
+        }
+    };
+
     recognition.onresult = function(event) {
         const transcript =
-            event.results[0][0].transcript.trim();
+            event.results[event.results.length - 1][0].transcript.trim();
 
         if (!transcript) {
             return;
@@ -326,61 +594,243 @@ if (recognition) {
             return;
         }
 
-        if (recognitionMode === "conversation") {
+        if (
+            recognitionMode === "conversation" &&
+            voiceSessionActive
+        ) {
+            waitingForAI = true;
+
+            setVoiceState(
+                "",
+                "Sending your message..."
+            );
+
             voiceStatus.textContent =
                 "Sending your message...";
+
+            recognitionMode = null;
 
             sendMessage(transcript, true);
         }
     };
 
     recognition.onerror = function(event) {
-        console.error("Speech Recognition Error:", event.error);
+        console.error(
+            "Speech Recognition Error:",
+            event.error
+        );
+
+        recognitionStarting = false;
 
         if (event.error === "not-allowed") {
             voiceStatus.textContent =
                 "Please allow microphone access.";
-        } else if (event.error === "no-speech") {
-            voiceStatus.textContent =
-                "No speech detected. Try again.";
-        } else {
-            voiceStatus.textContent =
-                "Microphone error. Please try again.";
+
+            if (voiceSessionActive) {
+                voiceMuted = true;
+
+                setVoiceState(
+                    "muted",
+                    "Please allow microphone access."
+                );
+            }
+
+            resetListening();
+            return;
+        }
+
+        if (event.error === "no-speech") {
+            if (
+                voiceSessionActive &&
+                !voiceMuted &&
+                !waitingForAI
+            ) {
+                recognitionMode = null;
+
+                setTimeout(() => {
+                    startConversationListening();
+                }, 500);
+            } else {
+                resetListening();
+            }
+
+            return;
+        }
+
+        voiceStatus.textContent =
+            "Microphone error. Please try again.";
+
+        if (voiceSessionActive) {
+            setVoiceState(
+                "muted",
+                "Microphone error. Tap the microphone to retry."
+            );
         }
 
         resetListening();
     };
 
     recognition.onend = function() {
-        if (recognitionMode !== null) {
+        recognitionStarting = false;
+
+        if (recognitionMode === "dictation") {
+            resetListening();
+            return;
+        }
+
+        if (
+            voiceSessionActive &&
+            !voiceMuted &&
+            !waitingForAI &&
+            recognitionMode === "conversation"
+        ) {
+            recognitionMode = null;
+
+            setTimeout(() => {
+                startConversationListening();
+            }, 500);
+
+            return;
+        }
+
+        if (!voiceSessionActive) {
+            resetListening();
+        }
+
+        if (voiceMuted) {
+            recognitionMode = null;
             resetListening();
         }
     };
 }
 
-// Reset microphone controls
+// =================================
+// RESET MICROPHONE CONTROLS
+// =================================
+
 function resetListening() {
-    recognitionMode = null;
+    if (recognitionMode !== "conversation") {
+        recognitionMode = null;
+    }
+
+    recognitionStarting = false;
 
     micButton.disabled = false;
     dictationButton.disabled = false;
     stopMicButton.disabled = true;
 }
 
-// Voice conversation button
+// =================================
+// VOICE SCREEN BUTTONS
+// =================================
+
+// Open voice conversation
 micButton.addEventListener("click", function() {
-    startListening("conversation");
+    openVoiceScreen();
 });
 
-// Dictation button
+// Close voice conversation
+closeVoiceButton.addEventListener("click", function() {
+    closeVoiceScreen();
+});
+
+// End voice conversation
+endVoiceButton.addEventListener("click", function() {
+    closeVoiceScreen();
+});
+
+// Mute / unmute microphone
+muteVoiceButton.addEventListener("click", function() {
+    if (!voiceSessionActive) {
+        return;
+    }
+
+    if (!voiceMuted) {
+        voiceMuted = true;
+
+        if (recognition) {
+            recognitionMode = null;
+
+            try {
+                recognition.stop();
+            } catch (error) {
+                console.log(error);
+            }
+        }
+
+        setVoiceState(
+            "muted",
+            "Microphone is off."
+        );
+
+        voiceStatus.textContent =
+            "Microphone is off.";
+
+        muteVoiceButton.textContent = "🔇";
+
+    } else {
+        voiceMuted = false;
+
+        muteVoiceButton.textContent = "🎙";
+
+        setVoiceState(
+            "",
+            "Starting microphone..."
+        );
+
+        startConversationListening();
+    }
+});
+
+// Restart listening
+restartVoiceButton.addEventListener("click", function() {
+    if (!voiceSessionActive) {
+        return;
+    }
+
+    voiceMuted = false;
+    waitingForAI = false;
+
+    muteVoiceButton.textContent = "🎙";
+
+    if (recognition) {
+        recognitionMode = null;
+
+        try {
+            recognition.stop();
+        } catch (error) {
+            console.log(error);
+        }
+    }
+
+    setVoiceState(
+        "",
+        "Restarting microphone..."
+    );
+
+    setTimeout(() => {
+        startConversationListening();
+    }, 400);
+});
+
+// =================================
+// DICTATION BUTTON
+// =================================
+
 dictationButton.addEventListener("click", function() {
     startListening("dictation");
 });
 
-// Stop listening button
+// Stop dictation / listening
 stopMicButton.addEventListener("click", function() {
     if (recognition) {
-        recognition.stop();
+        recognitionMode = null;
+
+        try {
+            recognition.stop();
+        } catch (error) {
+            console.log(error);
+        }
     }
 
     resetListening();
@@ -389,7 +839,10 @@ stopMicButton.addEventListener("click", function() {
         "Listening stopped.";
 });
 
-// Send button
+// =================================
+// SEND BUTTON
+// =================================
+
 sendButton.addEventListener("click", function() {
     sendMessage();
 });
@@ -399,5 +852,23 @@ userInput.addEventListener("keydown", function(event) {
     if (event.key === "Enter" && !event.shiftKey) {
         event.preventDefault();
         sendMessage();
+    }
+});
+
+// =================================
+// CLEANUP
+// =================================
+
+window.addEventListener("beforeunload", function() {
+    if (recognition) {
+        try {
+            recognition.stop();
+        } catch (error) {
+            console.log(error);
+        }
+    }
+
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
     }
 });
