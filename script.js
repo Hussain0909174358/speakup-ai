@@ -78,7 +78,7 @@ if ("speechSynthesis" in window) {
         selectMaleVoice;
 }
 
-// Format AI replies for display
+// Format AI replies: six words per line
 function formatAIReply(text) {
     const cleanText = text
         .replace(/\*\*/g, "")
@@ -98,8 +98,8 @@ function formatAIReply(text) {
             const words = originalLine.trim().split(/\s+/);
             const lines = [];
 
-            for (let i = 0; i < words.length; i += 4) {
-                lines.push(words.slice(i, i + 4).join(" "));
+            for (let i = 0; i < words.length; i += 6) {
+                lines.push(words.slice(i, i + 6).join(" "));
             }
 
             return lines.join("\n");
