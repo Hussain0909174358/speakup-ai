@@ -34,7 +34,6 @@ body {
             transparent 35%
         ),
         var(--background);
-
     color: var(--text);
     min-height: 100vh;
     padding: 22px;
@@ -47,16 +46,20 @@ input {
 
 button {
     -webkit-tap-highlight-color: transparent;
+    cursor: pointer;
 }
 
-/* APP CONTAINER */
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* APP */
 
 .app-container {
     max-width: 850px;
     margin: auto;
 }
-
-/* HEADER */
 
 .top-header {
     display: flex;
@@ -64,11 +67,9 @@ button {
     align-items: center;
     padding: 18px 22px;
     margin-bottom: 55px;
-
     background: rgba(25, 32, 57, 0.75);
     border: 1px solid var(--border);
     border-radius: 22px;
-
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
 }
@@ -85,14 +86,8 @@ button {
     display: flex;
     align-items: center;
     justify-content: center;
-
     border-radius: 15px;
-    background: linear-gradient(
-        135deg,
-        #8065F5,
-        #438BFA
-    );
-
+    background: linear-gradient(135deg, #8065F5, #438BFA);
     font-size: 24px;
     box-shadow: 0 5px 20px rgba(104, 92, 240, 0.35);
 }
@@ -100,7 +95,6 @@ button {
 .brand h1 {
     font-size: 21px;
     margin-bottom: 5px;
-    letter-spacing: 0.3px;
 }
 
 .brand span {
@@ -131,8 +125,6 @@ main {
     width: 100%;
 }
 
-/* WELCOME */
-
 .welcome-section {
     text-align: center;
     margin-bottom: 38px;
@@ -147,13 +139,7 @@ main {
 .welcome-section h2 {
     font-size: 34px;
     margin: 14px 0;
-    background: linear-gradient(
-        90deg,
-        #FFFFFF,
-        #B9A8FF,
-        #81B7FF
-    );
-
+    background: linear-gradient(90deg, #FFFFFF, #B9A8FF, #81B7FF);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -165,14 +151,13 @@ main {
     line-height: 1.8;
 }
 
-/* CHAT CARD */
+/* CHAT */
 
 .chat-section {
     background: rgba(21, 28, 52, 0.88);
     border: 1px solid var(--border);
     border-radius: 24px;
     padding: 23px;
-
     box-shadow: 0 15px 45px rgba(0, 0, 0, 0.22);
 }
 
@@ -190,14 +175,8 @@ main {
     display: flex;
     align-items: center;
     justify-content: center;
-
     border-radius: 15px;
-    background: linear-gradient(
-        135deg,
-        #8065F5,
-        #438BFA
-    );
-
+    background: linear-gradient(135deg, #8065F5, #438BFA);
     font-size: 25px;
     box-shadow: 0 5px 18px rgba(104, 92, 240, 0.3);
 }
@@ -212,8 +191,6 @@ main {
     color: #9FAED0;
 }
 
-/* MESSAGES */
-
 #chat-box {
     min-height: 250px;
     max-height: 500px;
@@ -225,21 +202,13 @@ main {
 #chat-box p {
     width: fit-content;
     max-width: 90%;
-
-    background: linear-gradient(
-        135deg,
-        #26365D,
-        #303D68
-    );
-
+    background: linear-gradient(135deg, #26365D, #303D68);
     color: #FFFFFF;
     padding: 14px 17px;
     border-radius: 17px 17px 17px 5px;
-
     margin-bottom: 13px;
     line-height: 1.8;
     font-size: 14px;
-
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
@@ -254,18 +223,14 @@ main {
     display: flex;
     align-items: center;
     gap: 10px;
-
     min-height: 78px;
     padding: 11px 13px;
-
     background: #20283E;
     border: 1px solid rgba(161, 167, 230, 0.24);
     border-radius: 28px;
-
     box-shadow:
         0 10px 35px rgba(0, 0, 0, 0.25),
         inset 0 1px 0 rgba(255, 255, 255, 0.04);
-
     transition: border-color 0.25s ease;
 }
 
@@ -273,29 +238,16 @@ main {
     border-color: rgba(128, 101, 245, 0.8);
 }
 
-/* VOICE BUTTON */
-
 #mic-btn {
     width: 53px;
     height: 53px;
     flex-shrink: 0;
-
     border: none;
     border-radius: 50%;
-
-    background: linear-gradient(
-        135deg,
-        #8065F5,
-        #438BFA
-    );
-
+    background: linear-gradient(135deg, #8065F5, #438BFA);
     color: white;
     font-size: 27px;
-
-    cursor: pointer;
-
     box-shadow: 0 5px 20px rgba(92, 111, 246, 0.4);
-
     transition: transform 0.2s, box-shadow 0.2s;
 }
 
@@ -308,40 +260,28 @@ main {
     transform: scale(0.94);
 }
 
-/* DICTATION BUTTON */
-
 #dictation-btn {
     width: 42px;
     height: 48px;
     flex-shrink: 0;
-
     border: none;
     background: transparent;
-
     color: #E3E8FA;
     font-size: 24px;
-
-    cursor: pointer;
-    transition: color 0.2s;
 }
 
 #dictation-btn:hover {
     color: #A99AFF;
 }
 
-/* INPUT */
-
 #user-input {
     flex: 1;
     min-width: 0;
     height: 48px;
-
     padding: 8px;
-
     border: none;
     outline: none;
     background: transparent;
-
     color: white;
     font-size: 15px;
 }
@@ -350,31 +290,17 @@ main {
     color: #A6AEC6;
 }
 
-/* SEND BUTTON */
-
 #send-btn {
     width: 45px;
     height: 45px;
     flex-shrink: 0;
-
     border: none;
     border-radius: 50%;
-
-    background: linear-gradient(
-        135deg,
-        #8065F5,
-        #A05CFF
-    );
-
+    background: linear-gradient(135deg, #8065F5, #A05CFF);
     color: white;
     font-size: 27px;
     font-weight: bold;
-
-    cursor: pointer;
-
     box-shadow: 0 5px 16px rgba(128, 101, 245, 0.35);
-
-    transition: transform 0.2s;
 }
 
 #send-btn:hover {
@@ -383,29 +309,18 @@ main {
 
 #send-btn:disabled {
     opacity: 0.5;
-    cursor: not-allowed;
 }
 
-/* VOICE STATUS */
+/* STATUS */
 
 #stop-mic-btn {
     display: block;
     margin: 15px auto 8px;
-
     padding: 11px 22px;
-
     border: 1px solid var(--border);
     border-radius: 30px;
-
     background: #252F4D;
     color: white;
-
-    cursor: pointer;
-}
-
-#stop-mic-btn:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
 }
 
 #voice-status {
@@ -427,6 +342,293 @@ footer {
 
 footer span {
     color: #A99AFF;
+}
+
+/* =================================
+   VOICE CONVERSATION SCREEN
+================================= */
+
+.voice-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+    padding: 35px 22px 28px;
+
+    background:
+        radial-gradient(
+            circle at 50% 42%,
+            rgba(49, 94, 205, 0.20),
+            transparent 35%
+        ),
+        radial-gradient(
+            circle at 50% 70%,
+            rgba(112, 76, 220, 0.13),
+            transparent 40%
+        ),
+        #050914;
+}
+
+.voice-screen[hidden] {
+    display: none !important;
+}
+
+.voice-close-btn {
+    position: absolute;
+    top: 25px;
+    right: 25px;
+    width: 48px;
+    height: 48px;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 50%;
+    background: rgba(255,255,255,0.10);
+    color: white;
+    font-size: 22px;
+}
+
+.voice-top-label {
+    margin-top: 20px;
+    color: #AEBBEB;
+    font-size: 11px;
+    letter-spacing: 4px;
+}
+
+.voice-center {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+}
+
+/* GLOWING ORB */
+
+.voice-orb {
+    width: min(58vw, 300px);
+    height: min(58vw, 300px);
+    border-radius: 50%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background:
+        radial-gradient(
+            circle at 35% 25%,
+            #BDE7FF 0%,
+            #76B9FF 18%,
+            #4488F5 42%,
+            #6459DF 72%,
+            #302C8D 100%
+        );
+
+    box-shadow:
+        0 0 35px rgba(75, 142, 255, 0.45),
+        0 0 90px rgba(105, 90, 245, 0.25),
+        inset -15px -20px 40px rgba(26, 20, 110, 0.35),
+        inset 10px 10px 35px rgba(255, 255, 255, 0.25);
+
+    animation: orbFloat 5s ease-in-out infinite;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.orb-inner {
+    position: absolute;
+    inset: 8%;
+    border-radius: 50%;
+    overflow: hidden;
+    background:
+        radial-gradient(
+            ellipse at 45% 20%,
+            rgba(255,255,255,0.42),
+            transparent 50%
+        );
+}
+
+.orb-light {
+    position: absolute;
+    width: 140%;
+    height: 60%;
+    left: -20%;
+    bottom: -15%;
+    border-radius: 50%;
+    background: rgba(205, 232, 255, 0.45);
+    filter: blur(25px);
+    animation: orbCloud 6s ease-in-out infinite alternate;
+}
+
+@keyframes orbFloat {
+    0%, 100% {
+        transform: translateY(0) scale(1);
+    }
+    50% {
+        transform: translateY(-12px) scale(1.025);
+    }
+}
+
+@keyframes orbCloud {
+    from {
+        transform: translateX(-8%) translateY(0);
+    }
+    to {
+        transform: translateX(8%) translateY(-18%);
+    }
+}
+
+/* LISTENING ANIMATION */
+
+.voice-screen.listening .voice-orb {
+    animation: orbListen 1.8s ease-in-out infinite;
+    box-shadow:
+        0 0 45px rgba(75, 142, 255, 0.65),
+        0 0 120px rgba(105, 90, 245, 0.45);
+}
+
+@keyframes orbListen {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.08);
+    }
+}
+
+/* SPEAKING ANIMATION */
+
+.voice-screen.speaking .voice-orb {
+    animation: orbSpeak 1s ease-in-out infinite;
+    box-shadow:
+        0 0 55px rgba(87, 169, 255, 0.8),
+        0 0 140px rgba(128, 101, 245, 0.6);
+}
+
+@keyframes orbSpeak {
+    0%, 100% {
+        transform: scale(1);
+        filter: brightness(1);
+    }
+    50% {
+        transform: scale(1.10);
+        filter: brightness(1.25);
+    }
+}
+
+.voice-title {
+    text-align: center;
+    margin-top: 55px;
+}
+
+.voice-title h2 {
+    font-size: 23px;
+    margin-bottom: 12px;
+}
+
+.voice-title p {
+    color: #AAB5D2;
+    font-size: 14px;
+}
+
+/* AUDIO WAVES */
+
+.voice-waves {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 50px;
+    margin-top: 35px;
+}
+
+.voice-waves span {
+    width: 4px;
+    height: 9px;
+    border-radius: 10px;
+    background: linear-gradient(
+        to top,
+        #8065F5,
+        #66C3FF
+    );
+    opacity: 0.45;
+}
+
+.voice-screen.listening .voice-waves span,
+.voice-screen.speaking .voice-waves span {
+    opacity: 1;
+    animation: waveMotion 0.8s ease-in-out infinite alternate;
+}
+
+.voice-waves span:nth-child(2n) {
+    animation-delay: 0.15s;
+}
+
+.voice-waves span:nth-child(3n) {
+    animation-delay: 0.3s;
+}
+
+.voice-waves span:nth-child(4n) {
+    animation-delay: 0.45s;
+}
+
+@keyframes waveMotion {
+    from {
+        height: 9px;
+    }
+    to {
+        height: 38px;
+    }
+}
+
+/* VOICE BUTTONS */
+
+.voice-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    margin-bottom: 20px;
+}
+
+.voice-control-btn,
+.voice-end-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    color: white;
+    transition: transform 0.2s;
+}
+
+.voice-control-btn {
+    width: 58px;
+    height: 58px;
+    background: rgba(255,255,255,0.13);
+    font-size: 24px;
+    border: 1px solid rgba(255,255,255,0.12);
+}
+
+.voice-end-btn {
+    width: 72px;
+    height: 72px;
+    background: #E94C64;
+    font-size: 29px;
+    box-shadow: 0 5px 30px rgba(233, 76, 100, 0.3);
+}
+
+.voice-control-btn:active,
+.voice-end-btn:active {
+    transform: scale(0.90);
+}
+
+.voice-footer {
+    color: #7785A7;
+    font-size: 11px;
+    text-align: center;
 }
 
 /* MOBILE */
@@ -501,5 +703,41 @@ footer span {
         width: 40px;
         height: 40px;
         font-size: 24px;
+    }
+
+    .voice-screen {
+        padding: 25px 18px;
+    }
+
+    .voice-close-btn {
+        top: 18px;
+        right: 18px;
+    }
+
+    .voice-orb {
+        width: min(58vw, 245px);
+        height: min(58vw, 245px);
+    }
+
+    .voice-title {
+        margin-top: 42px;
+    }
+
+    .voice-title h2 {
+        font-size: 21px;
+    }
+
+    .voice-bottom {
+        gap: 24px;
+    }
+}
+
+/* REDUCED MOTION ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+    .voice-orb,
+    .orb-light,
+    .voice-waves span {
+        animation: none !important;
     }
 }
