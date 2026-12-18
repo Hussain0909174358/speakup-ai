@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -152,6 +153,109 @@
             line-height: 1.5;
         }
 
+        /* DAILY ENGLISH CHALLENGE */
+
+        .daily-challenge-section {
+            width: 100%;
+            max-width: 650px;
+            margin: 20px auto;
+            padding: 18px;
+            box-sizing: border-box;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 18px;
+            background: rgba(255,255,255,0.04);
+        }
+
+        .daily-challenge-section h3 {
+            color: #ffffff;
+            font-size: 19px;
+            margin: 0 0 8px;
+        }
+
+        .challenge-subtitle {
+            color: #b8c2d6;
+            font-size: 13px;
+            line-height: 1.5;
+            margin: 0 0 16px;
+        }
+
+        .challenge-card {
+            padding: 16px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .challenge-label {
+            color: #8daaff;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .challenge-card h4 {
+            color: #ffffff;
+            font-size: 17px;
+            margin: 12px 0;
+        }
+
+        #daily-challenge-question {
+            color: #d4dced;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        #daily-challenge-answer {
+            width: 100%;
+            min-height: 110px;
+            box-sizing: border-box;
+            margin-top: 12px;
+            padding: 13px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 10px;
+            background: #111827;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+        }
+
+        #daily-challenge-answer:focus {
+            border-color: #6688ff;
+        }
+
+        #daily-challenge-submit {
+            width: 100%;
+            margin-top: 12px;
+            padding: 13px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #315ee8, #6548d8);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        #daily-challenge-submit:hover {
+            opacity: 0.88;
+        }
+
+        #daily-challenge-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #daily-challenge-status {
+            color: #b8c2d6;
+            font-size: 12px;
+            line-height: 1.5;
+            text-align: center;
+            margin: 12px 0 0;
+        }
+
         @media (max-width: 600px) {
             .did-teacher-section {
                 padding: 10px;
@@ -168,6 +272,14 @@
 
             .progress-card {
                 padding: 13px 10px;
+            }
+
+            .daily-challenge-section {
+                padding: 14px;
+            }
+
+            .challenge-card {
+                padding: 13px;
             }
         }
     </style>
@@ -282,6 +394,49 @@
 
         </section>
 
+        <!-- DAILY ENGLISH CHALLENGE -->
+        <section class="daily-challenge-section">
+
+            <h3>🌟 Daily English Challenge</h3>
+
+            <p class="challenge-subtitle">
+                Complete today's English challenge and improve your skills.
+            </p>
+
+            <div class="challenge-card">
+
+                <span class="challenge-label">TODAY'S CHALLENGE</span>
+
+                <h4 id="daily-challenge-title">
+                    Your Daily English Task
+                </h4>
+
+                <p id="daily-challenge-question">
+                    Your daily challenge will appear here.
+                </p>
+
+                <textarea
+                    id="daily-challenge-answer"
+                    placeholder="Write your answer in English..."
+                    rows="4"
+                    aria-label="Your answer to today's English challenge">
+                </textarea>
+
+                <button
+                    id="daily-challenge-submit"
+                    type="button">
+                    Submit My Answer
+                </button>
+
+                <p id="daily-challenge-status" aria-live="polite">
+                    Write your answer to complete today's challenge.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- CHAT -->
         <section class="chat-section">
 
             <div class="chat-heading">
