@@ -62,7 +62,6 @@
       margin-top: 22px;
     }
     button:hover { background: #244bc4; }
-    button:disabled { background: #a5b4d8; cursor: not-allowed; }
     .back-link {
       display: inline-block;
       margin-top: 20px;
@@ -98,6 +97,13 @@
       line-height: 1.6;
       margin-top: 25px;
     }
+    .continue-button {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background: #16a34a;
+      margin-top: 25px;
+    }
     @media (max-width: 500px) {
       .container { padding: 20px; }
     }
@@ -130,11 +136,21 @@
   <div class="score" id="score"></div>
   <div class="level" id="level"></div>
   <p class="subtitle" id="message"></p>
+
+  <button
+    class="continue-button"
+    id="continueButton"
+    type="button">
+    Continue to SpeakUp AI
+  </button>
+
   <h2>Answer Review</h2>
   <div id="review"></div>
+
   <button type="button" onclick="location.reload()">Try Again</button>
   <br>
   <a class="back-link" href="index.html">← Back to SpeakUp AI</a>
+
   <p class="note">
     Your result is an estimate to help guide your learning.
     For an official CEFR assessment, take a recognized examination.
@@ -223,6 +239,8 @@
     const questionsContainer = document.getElementById("questions");
     const progressBar = document.getElementById("progressBar");
 
+    let recommendedLevel = "intermediate";
+
     quiz.forEach((item, index) => {
       const question = document.createElement("div");
       question.className = "question";
@@ -239,7 +257,6 @@
         radio.type = "radio";
         radio.name = `question-${index}`;
         radio.value = optionIndex;
-
         radio.addEventListener("change", updateProgress);
 
         label.appendChild(radio);
@@ -283,25 +300,23 @@
 
       const score = correctCount * 10;
 
-      let level;
       let message;
 
       if (score <= 40) {
-        level = "Beginner";
+        recommendedLevel = "beginner";
         message = "You are building your English foundation. Keep practicing basic grammar and vocabulary.";
       } else if (score <= 70) {
-        level = "Intermediate";
+        recommendedLevel = "intermediate";
         message = "You have a good foundation. Practice more complex grammar and expand your vocabulary.";
       } else {
-        level = "Advanced";
+        recommendedLevel = "advanced";
         message = "You demonstrated strong English knowledge. Keep improving your accuracy and expression.";
       }
 
-      document.getElementById("score").textContent =
-        `${score} / 100`;
+      document.getElementById("score").textContent = `${score} / 100`;
 
       document.getElementById("level").textContent =
-        `Estimated Level: ${level}`;
+        `Estimated Level: ${recommendedLevel.charAt(0).toUpperCase() + recommendedLevel.slice(1)}`;
 
       document.getElementById("message").textContent = message;
 
@@ -321,7 +336,7 @@
 
         const yourAnswer = document.createElement("p");
         yourAnswer.textContent =
-          `Your answer: ${answers[index] === -1 ? "No answer" : item.options[answers[index]]}`;
+          `Your answer: ${item.options[answers[index]]}`;
 
         const correctAnswer = document.createElement("p");
         correctAnswer.textContent =
@@ -337,6 +352,11 @@
       document.getElementById("test").style.display = "none";
       document.getElementById("result").style.display = "block";
       window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("continueButton").addEventListener("click", () => {
+      localStorage.setItem("speakUpSelectedLevel", recommendedLevel);
+      window.location.href = "index.html";
     });
   </script></body>
 </html>
