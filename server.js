@@ -1,4 +1,3 @@
-
 const express = require("express");
 const cors = require("cors");
 const { GoogleGenAI } = require("@google/genai");
@@ -64,19 +63,70 @@ Always make your answers
 clear, organized, and helpful.
 `;
 
+const LEVEL_INSTRUCTIONS = {
+    beginner: `
+LEARNER LEVEL: BEGINNER (A1-A2)
+
+- Use very simple English.
+- Use short, clear sentences.
+- Teach basic everyday vocabulary.
+- Explain grammar step by step.
+- Give easy examples.
+- Avoid difficult expressions.
+- Be patient and supportive.
+- Ask simple questions.
+`,
+
+    intermediate: `
+LEARNER LEVEL: INTERMEDIATE (B1-B2)
+
+- Use natural everyday English.
+- Teach useful intermediate vocabulary.
+- Explain grammar with clear examples.
+- Encourage longer conversations.
+- Introduce common expressions and phrases.
+- Explain mistakes in a practical way.
+- Gradually increase difficulty.
+`,
+
+    advanced: `
+LEARNER LEVEL: ADVANCED (C1-C2)
+
+- Use fluent and sophisticated English.
+- Teach advanced vocabulary and expressions.
+- Explain subtle grammar differences.
+- Introduce idioms and natural phrasing.
+- Encourage detailed discussions.
+- Give challenging examples.
+- Explain nuances and alternative expressions.
+`
+};
+
 app.get("/", (req, res) => {
     res.send("SpeakUp AI server is running!");
 });
 
 app.post("/chat", async (req, res) => {
     try {
-        const { message, history = [] } = req.body;
+        const {
+            message,
+            history = [],
+            level = "intermediate"
+        } = req.body;
 
         if (!message || typeof message !== "string") {
             return res.status(400).json({
                 error: "Please enter a message."
             });
         }
+
+        const selectedLevel =
+            Object.prototype.hasOwnProperty.call(
+                LEVEL_INSTRUCTIONS,
+                level
+            )
+                ? level
+                : "intermediate";
 
         const safeHistory = Array.isArray(history)
             ? history.filter(item =>
@@ -96,7 +146,10 @@ app.post("/chat", async (req, res) => {
                 }
             ],
             config: {
-                systemInstruction: SYSTEM_INSTRUCTION
+                systemInstruction:
+                    SYSTEM_INSTRUCTION +
+                    "\n\n" +
+                    LEVEL_INSTRUCTIONS[selectedLevel]
             }
         });
 
