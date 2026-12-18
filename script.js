@@ -1,4 +1,3 @@
-
 "use strict";
 
 // =================================
@@ -14,6 +13,7 @@ const $ = (id) => document.getElementById(id);
 const chatBox = $("chat-box");
 const userInput = $("user-input");
 const sendButton = $("send-btn");
+const learningLevel = $("learning-level");
 
 const micButton = $("mic-btn");
 const dictationButton = $("dictation-btn");
@@ -28,7 +28,7 @@ const endVoiceButton = $("voice-end-btn");
 const muteVoiceButton = $("voice-mute-btn");
 const restartVoiceButton = $("voice-restart-btn");
 
-// Check that the main page elements exist
+// Check required elements
 if (!chatBox || !userInput || !sendButton) {
     console.error("SpeakUp AI: Required chat elements are missing.");
 } else {
@@ -54,6 +54,20 @@ function initializeSpeakUp() {
 
     let recognitionRetryTimer = null;
     let selectedVoice = null;
+
+    // =================================
+    // LEARNING LEVEL
+    // =================================
+
+    function getLearningLevel() {
+        const level = learningLevel
+            ? learningLevel.value
+            : "intermediate";
+
+        return ["beginner", "intermediate", "advanced"].includes(level)
+            ? level
+            : "intermediate";
+    }
 
     // =================================
     // SPEECH RECOGNITION
@@ -466,7 +480,8 @@ function initializeSpeakUp() {
                 },
                 body: JSON.stringify({
                     message: message,
-                    history: history
+                    history: history,
+                    level: getLearningLevel()
                 }),
                 signal: controller.signal
             });
