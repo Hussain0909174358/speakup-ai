@@ -1,32 +1,490 @@
+
 <!doctype html>
 <html lang="en" dir="ltr">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1020">
-  <title>SpeakUp AI — Learn with confidence</title><link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <title>SpeakUp AI — Learn with confidence</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="app-shell">
+
   <header class="topbar">
-    <a class="brand" href="#home" aria-label="SpeakUp AI home"><span class="brand-mark">S</span><span><b>SpeakUp AI</b><small data-i18n="tagline">YOUR PERSONAL ENGLISH COACH</small></span></a>
-    <div class="top-actions"><span class="online"><i></i><span data-i18n="online">Online</span></span><button id="language-toggle" class="lang-button" type="button" aria-label="Switch language">العربية</button><button id="account-open" class="account-button" type="button" data-i18n="account">Account</button></div>
+    <a class="brand" href="#home" aria-label="SpeakUp AI home">
+      <span class="brand-mark">S</span>
+      <span>
+        <b>SpeakUp AI</b>
+        <small data-i18n="tagline">YOUR PERSONAL ENGLISH COACH</small>
+      </span>
+    </a>
+
+    <div class="top-actions">
+      <span class="online">
+        <i></i>
+        <span data-i18n="online">Online</span>
+      </span>
+
+      <button id="language-toggle" class="lang-button" type="button" aria-label="Switch language">
+        العربية
+      </button>
+
+      <button id="account-open" class="account-button" type="button" data-i18n="account">
+        Account
+      </button>
+    </div>
   </header>
-  <nav class="main-nav" aria-label="Main navigation"><a class="nav-link active" href="#home" data-i18n="navHome">Home</a><a class="nav-link" href="#teacher" data-i18n="navTeacher">AI Teacher</a><a class="nav-link" href="#challenge" data-i18n="navChallenge">Daily Challenge</a><a class="nav-link" href="#progress" data-i18n="navProgress">My Progress</a><a class="nav-link" href="#profile" data-i18n="navProfile">Profile</a></nav>
+
+  <nav class="main-nav" aria-label="Main navigation">
+    <a class="nav-link active" href="#home" data-i18n="navHome">Home</a>
+    <a class="nav-link" href="#teacher" data-i18n="navTeacher">AI Teacher</a>
+    <a class="nav-link" href="#challenge" data-i18n="navChallenge">Daily Challenge</a>
+    <a class="nav-link" href="#progress" data-i18n="navProgress">My Progress</a>
+    <a class="nav-link" href="#profile" data-i18n="navProfile">Profile</a>
+  </nav>
+
   <main id="home">
-    <section class="hero panel"><div><span class="eyebrow" data-i18n="eyebrow">LEARN AT YOUR OWN PACE</span><h1 data-i18n="heroTitle">Speak English with confidence.</h1><p data-i18n="heroText">Practice a little every day with your personal AI English teacher.</p><a class="primary-link" href="#teacher" data-i18n="startLearning">Start learning <span>→</span></a></div><div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="hero-symbol">Aa</div><span class="spark spark-one">✦</span><span class="spark spark-two">✧</span></div></section>
-    <section class="section-grid">
-      <section class="panel level-panel"><div class="section-heading"><div><span class="eyebrow" data-i18n="yourLevel">YOUR LEVEL</span><h2 data-i18n="chooseLevel">Choose your level</h2></div><span class="heading-icon">✦</span></div><label for="learning-level" data-i18n="englishLevel">English level</label><select id="learning-level"><option value="beginner">Beginner (A1–A2)</option><option value="intermediate" selected>Intermediate (B1–B2)</option><option value="advanced">Advanced (C1–C2)</option></select><p class="muted" data-i18n="levelHelp">Your teacher adapts vocabulary, grammar and conversations to your level.</p><a class="text-link" href="test.html" data-i18n="takeTest">Take the placement test →</a></section>
-      <section class="panel quick-panel"><span class="eyebrow" data-i18n="quickPractice">QUICK PRACTICE</span><h2 data-i18n="readyToPractice">Ready to practice?</h2><p class="muted" data-i18n="quickText">Chat, speak, or dictate a message. Your teacher is ready whenever you are.</p><div class="quick-actions"><a href="#teacher" class="quick-action"><span>💬</span><b data-i18n="textChat">Text chat</b></a><button id="quick-voice" class="quick-action" type="button"><span>🎙️</span><b data-i18n="voiceChat">Voice chat</b></button></div></section>
+
+    <!-- HOME SCREEN CONTENT -->
+
+    <section class="hero panel">
+      <div>
+        <span class="eyebrow" data-i18n="eyebrow">LEARN AT YOUR OWN PACE</span>
+
+        <h1 data-i18n="heroTitle">Speak English with confidence.</h1>
+
+        <p data-i18n="heroText">
+          Practice a little every day with your personal AI English teacher.
+        </p>
+
+        <a class="primary-link" href="#teacher" data-i18n="startLearning">
+          Start learning <span>→</span>
+        </a>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="hero-symbol">Aa</div>
+        <span class="spark spark-one">✦</span>
+        <span class="spark spark-two">✧</span>
+      </div>
     </section>
-    <section id="challenge" class="panel challenge-panel"><div class="section-heading"><div><span class="eyebrow" data-i18n="dailyPractice">DAILY PRACTICE</span><h2 data-i18n="dailyChallenge">Daily English Challenge</h2></div><span class="heading-icon">✧</span></div><p class="muted" data-i18n="challengeIntro">One small task a day makes a real difference.</p><div class="challenge-card"><span class="challenge-tag" data-i18n="todaysTask">TODAY'S TASK</span><h3 id="daily-challenge-title">Your Daily English Task</h3><p id="daily-challenge-question">Your daily challenge will appear here.</p><textarea id="daily-challenge-answer" rows="4" data-i18n-placeholder="answerPlaceholder" placeholder="Write your answer in English..."></textarea><button id="daily-challenge-submit" class="primary-button" type="button" data-i18n="submitAnswer">Submit my answer</button><p id="daily-challenge-status" class="status-text" aria-live="polite" data-i18n="challengeStatus">Write your answer to complete today's challenge.</p></div></section>
-    <section id="teacher" class="panel teacher-panel"><div class="section-heading"><div><span class="eyebrow" data-i18n="practiceTogether">PRACTICE TOGETHER</span><h2 data-i18n="aiTeacher">AI English Teacher</h2><p class="muted" data-i18n="teacherSub">Ask questions, learn vocabulary and improve your grammar.</p></div><span class="teacher-badge">AI</span></div><div class="chat-window" id="chat-box" aria-live="polite"><p>Hello! Welcome to SpeakUp AI.</p><p>What would you like to learn today?</p></div><div class="composer" id="composer"><button id="mic-btn" class="icon-button voice-button" type="button" aria-label="Start voice conversation" title="Voice conversation">✦</button><button id="dictation-btn" class="icon-button" type="button" aria-label="Dictate a message" title="Speech to text">🎙</button><input id="user-input" type="text" autocomplete="off" data-i18n-placeholder="messagePlaceholder" placeholder="Message your AI teacher..."><button id="send-btn" class="send-button" type="button" aria-label="Send message">↑</button></div><div class="chat-foot"><button id="stop-mic-btn" class="quiet-button" type="button" disabled data-i18n="stopListening">Stop listening</button><p id="voice-status" aria-live="polite" data-i18n="teacherReady">Your AI teacher is ready.</p></div></section>
-    <section id="progress" class="panel progress-panel"><div class="section-heading"><div><span class="eyebrow" data-i18n="yourJourney">YOUR JOURNEY</span><h2 data-i18n="learningProgress">My learning progress</h2></div><span class="heading-icon">↗</span></div><p class="muted" data-i18n="progressSub">Every practice session moves you forward.</p><div class="progress-grid"><div class="progress-card"><span>📚</span><strong id="progress-words">0</strong><small data-i18n="wordsLearned">Words learned</small></div><div class="progress-card"><span>✍️</span><strong id="progress-corrections">0</strong><small data-i18n="grammarCorrections">Grammar corrections</small></div><div class="progress-card"><span>💬</span><strong id="progress-conversations">0</strong><small data-i18n="messagesSent">Messages sent</small></div><div class="progress-card"><span>🔥</span><strong id="progress-days">0</strong><small data-i18n="learningDays">Learning days</small></div></div></section>
-    <section id="profile" class="panel profile-panel"><div class="section-heading"><div><span class="eyebrow" data-i18n="yourAccount">YOUR ACCOUNT</span><h2 data-i18n="profileTitle">Your learning profile</h2></div></div><p class="muted" id="account-status" data-i18n="guestStatus">You are using SpeakUp as a guest. Create an account to sync your progress.</p><button id="profile-account-open" class="secondary-button" type="button" data-i18n="createAccount">Create an account</button></section>
-    <footer><span>SpeakUp AI</span><span data-i18n="footerText">A little practice every day. ✨</span></footer>
+
+    <section class="section-grid">
+
+      <section class="panel level-panel">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow" data-i18n="yourLevel">YOUR LEVEL</span>
+            <h2 data-i18n="chooseLevel">Choose your level</h2>
+          </div>
+          <span class="heading-icon">✦</span>
+        </div>
+
+        <label for="learning-level" data-i18n="englishLevel">English level</label>
+
+        <select id="learning-level">
+          <option value="beginner">Beginner (A1–A2)</option>
+          <option value="intermediate" selected>Intermediate (B1–B2)</option>
+          <option value="advanced">Advanced (C1–C2)</option>
+        </select>
+
+        <p class="muted" data-i18n="levelHelp">
+          Your teacher adapts vocabulary, grammar and conversations to your level.
+        </p>
+
+        <a class="text-link" href="test.html" data-i18n="takeTest">
+          Take the placement test →
+        </a>
+      </section>
+
+      <section class="panel quick-panel">
+        <span class="eyebrow" data-i18n="quickPractice">QUICK PRACTICE</span>
+
+        <h2 data-i18n="readyToPractice">Ready to practice?</h2>
+
+        <p class="muted" data-i18n="quickText">
+          Chat, speak, or dictate a message. Your teacher is ready whenever you are.
+        </p>
+
+        <div class="quick-actions">
+          <a href="#teacher" class="quick-action">
+            <span>💬</span>
+            <b data-i18n="textChat">Text chat</b>
+          </a>
+
+          <button id="quick-voice" class="quick-action" type="button">
+            <span>🎙️</span>
+            <b data-i18n="voiceChat">Voice chat</b>
+          </button>
+        </div>
+      </section>
+
+    </section>
+
+    <!-- DAILY CHALLENGE SCREEN -->
+
+    <section id="challenge" class="panel challenge-panel">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow" data-i18n="dailyPractice">DAILY PRACTICE</span>
+          <h2 data-i18n="dailyChallenge">Daily English Challenge</h2>
+        </div>
+        <span class="heading-icon">✧</span>
+      </div>
+
+      <p class="muted" data-i18n="challengeIntro">
+        One small task a day makes a real difference.
+      </p>
+
+      <div class="challenge-card">
+        <span class="challenge-tag" data-i18n="todaysTask">TODAY'S TASK</span>
+
+        <h3 id="daily-challenge-title">Your Daily English Task</h3>
+
+        <p id="daily-challenge-question">
+          Your daily challenge will appear here.
+        </p>
+
+        <textarea
+          id="daily-challenge-answer"
+          rows="4"
+          data-i18n-placeholder="answerPlaceholder"
+          placeholder="Write your answer in English..."
+        ></textarea>
+
+        <button
+          id="daily-challenge-submit"
+          class="primary-button"
+          type="button"
+          data-i18n="submitAnswer"
+        >
+          Submit my answer
+        </button>
+
+        <p
+          id="daily-challenge-status"
+          class="status-text"
+          aria-live="polite"
+          data-i18n="challengeStatus"
+        >
+          Write your answer to complete today's challenge.
+        </p>
+      </div>
+    </section>
+
+    <!-- AI TEACHER SCREEN -->
+
+    <section id="teacher" class="panel teacher-panel">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow" data-i18n="practiceTogether">PRACTICE TOGETHER</span>
+
+          <h2 data-i18n="aiTeacher">AI English Teacher</h2>
+
+          <p class="muted" data-i18n="teacherSub">
+            Ask questions, learn vocabulary and improve your grammar.
+          </p>
+        </div>
+
+        <span class="teacher-badge">AI</span>
+      </div>
+
+      <div class="chat-window" id="chat-box" aria-live="polite">
+        <p>Hello! Welcome to SpeakUp AI.</p>
+        <p>What would you like to learn today?</p>
+      </div>
+
+      <div class="composer" id="composer">
+        <button
+          id="mic-btn"
+          class="icon-button voice-button"
+          type="button"
+          aria-label="Start voice conversation"
+          title="Voice conversation"
+        >✦</button>
+
+        <button
+          id="dictation-btn"
+          class="icon-button"
+          type="button"
+          aria-label="Dictate a message"
+          title="Speech to text"
+        >🎙</button>
+
+        <input
+          id="user-input"
+          type="text"
+          autocomplete="off"
+          data-i18n-placeholder="messagePlaceholder"
+          placeholder="Message your AI teacher..."
+        >
+
+        <button
+          id="send-btn"
+          class="send-button"
+          type="button"
+          aria-label="Send message"
+        >↑</button>
+      </div>
+
+      <div class="chat-foot">
+        <button
+          id="stop-mic-btn"
+          class="quiet-button"
+          type="button"
+          disabled
+          data-i18n="stopListening"
+        >
+          Stop listening
+        </button>
+
+        <p id="voice-status" aria-live="polite" data-i18n="teacherReady">
+          Your AI teacher is ready.
+        </p>
+      </div>
+    </section>
+
+    <!-- PROGRESS SCREEN -->
+
+    <section id="progress" class="panel progress-panel">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow" data-i18n="yourJourney">YOUR JOURNEY</span>
+          <h2 data-i18n="learningProgress">My learning progress</h2>
+        </div>
+        <span class="heading-icon">↗</span>
+      </div>
+
+      <p class="muted" data-i18n="progressSub">
+        Every practice session moves you forward.
+      </p>
+
+      <div class="progress-grid">
+        <div class="progress-card">
+          <span>📚</span>
+          <strong id="progress-words">0</strong>
+          <small data-i18n="wordsLearned">Words learned</small>
+        </div>
+
+        <div class="progress-card">
+          <span>✍️</span>
+          <strong id="progress-corrections">0</strong>
+          <small data-i18n="grammarCorrections">Grammar corrections</small>
+        </div>
+
+        <div class="progress-card">
+          <span>💬</span>
+          <strong id="progress-conversations">0</strong>
+          <small data-i18n="messagesSent">Messages sent</small>
+        </div>
+
+        <div class="progress-card">
+          <span>🔥</span>
+          <strong id="progress-days">0</strong>
+          <small data-i18n="learningDays">Learning days</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFILE SCREEN -->
+
+    <section id="profile" class="panel profile-panel">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow" data-i18n="yourAccount">YOUR ACCOUNT</span>
+          <h2 data-i18n="profileTitle">Your learning profile</h2>
+        </div>
+      </div>
+
+      <p class="muted" id="account-status" data-i18n="guestStatus">
+        You are using SpeakUp as a guest. Create an account to sync your progress.
+      </p>
+
+      <button
+        id="profile-account-open"
+        class="secondary-button"
+        type="button"
+        data-i18n="createAccount"
+      >
+        Create an account
+      </button>
+    </section>
+
+    <footer>
+      <span>SpeakUp AI</span>
+      <span data-i18n="footerText">A little practice every day. ✨</span>
+    </footer>
+
   </main>
 </div>
-<section id="voice-screen" class="voice-screen" hidden><button id="close-voice-btn" class="voice-close-btn" type="button" aria-label="Close voice conversation">✕</button><div class="voice-top-label">SPEAKUP AI VOICE</div><div class="voice-center"><div id="voice-orb" class="voice-orb"><div class="orb-inner"><div class="orb-light"></div></div></div><div class="voice-title"><h2 data-i18n="aiTeacher">AI English Teacher</h2><p id="voice-screen-status">Ready to talk?</p></div><div id="voice-waves" class="voice-waves" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div><div class="voice-bottom"><button id="voice-mute-btn" class="voice-control-btn" type="button" aria-label="Mute microphone">🎙</button><button id="voice-end-btn" class="voice-end-btn" type="button" aria-label="End voice conversation">✕</button><button id="voice-restart-btn" class="voice-control-btn" type="button" aria-label="Restart listening">↻</button></div><p class="voice-footer" data-i18n="voiceFooter">Speak naturally. Your AI teacher is listening.</p></section>
-<div id="account-modal" class="modal-backdrop" hidden><section class="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-title"><button id="account-close" class="modal-close" type="button" aria-label="Close">✕</button><span class="eyebrow" data-i18n="optionalAccount">OPTIONAL ACCOUNT</span><h2 id="account-title" data-i18n="saveProgress">Save your progress</h2><p class="muted" data-i18n="accountIntro">You can keep learning as a guest, or sign in to sync your learning progress.</p><div id="auth-form"><label for="auth-email" data-i18n="email">Email</label><input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com"><label for="auth-password" data-i18n="password">Password</label><input id="auth-password" type="password" autocomplete="current-password" placeholder="At least 6 characters"><div class="auth-actions"><button id="email-signin" class="secondary-button" type="button" data-i18n="signIn">Sign in</button><button id="email-signup" class="primary-button" type="button" data-i18n="signUp">Create account</button></div><button id="google-signin" class="google-button" type="button"><b>G</b><span data-i18n="continueGoogle">Continue with Google</span></button></div><button id="guest-continue" class="text-link guest-link" type="button" data-i18n="continueGuest">Continue as guest</button><p id="auth-status" class="status-text" aria-live="polite"></p><button id="sign-out" class="quiet-button" type="button" hidden data-i18n="signOut">Sign out</button></section></div>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+<!-- VOICE CONVERSATION SCREEN -->
+
+<section id="voice-screen" class="voice-screen" hidden>
+  <button
+    id="close-voice-btn"
+    class="voice-close-btn"
+    type="button"
+    aria-label="Close voice conversation"
+  >✕</button>
+
+  <div class="voice-top-label">SPEAKUP AI VOICE</div>
+
+  <div class="voice-center">
+    <div id="voice-orb" class="voice-orb">
+      <div class="orb-inner">
+        <div class="orb-light"></div>
+      </div>
+    </div>
+
+    <div class="voice-title">
+      <h2 data-i18n="aiTeacher">AI English Teacher</h2>
+      <p id="voice-screen-status">Ready to talk?</p>
+    </div>
+
+    <div id="voice-waves" class="voice-waves" aria-hidden="true">
+      <span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <div class="voice-bottom">
+    <button
+      id="voice-mute-btn"
+      class="voice-control-btn"
+      type="button"
+      aria-label="Mute microphone"
+    >🎙</button>
+
+    <button
+      id="voice-end-btn"
+      class="voice-end-btn"
+      type="button"
+      aria-label="End voice conversation"
+    >✕</button>
+
+    <button
+      id="voice-restart-btn"
+      class="voice-control-btn"
+      type="button"
+      aria-label="Restart listening"
+    >↻</button>
+  </div>
+
+  <p class="voice-footer" data-i18n="voiceFooter">
+    Speak naturally. Your AI teacher is listening.
+  </p>
+</section>
+
+<!-- ACCOUNT MODAL -->
+
+<div id="account-modal" class="modal-backdrop" hidden>
+  <section
+    class="account-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="account-title"
+  >
+    <button
+      id="account-close"
+      class="modal-close"
+      type="button"
+      aria-label="Close"
+    >✕</button>
+
+    <span class="eyebrow" data-i18n="optionalAccount">OPTIONAL ACCOUNT</span>
+
+    <h2 id="account-title" data-i18n="saveProgress">
+      Save your progress
+    </h2>
+
+    <p class="muted" data-i18n="accountIntro">
+      You can keep learning as a guest, or sign in to sync your learning progress.
+    </p>
+
+    <div id="auth-form">
+      <label for="auth-email" data-i18n="email">Email</label>
+
+      <input
+        id="auth-email"
+        type="email"
+        autocomplete="email"
+        placeholder="you@example.com"
+      >
+
+      <label for="auth-password" data-i18n="password">Password</label>
+
+      <input
+        id="auth-password"
+        type="password"
+        autocomplete="current-password"
+        placeholder="At least 6 characters"
+      >
+
+      <div class="auth-actions">
+        <button
+          id="email-signin"
+          class="secondary-button"
+          type="button"
+          data-i18n="signIn"
+        >
+          Sign in
+        </button>
+
+        <button
+          id="email-signup"
+          class="primary-button"
+          type="button"
+          data-i18n="signUp"
+        >
+          Create account
+        </button>
+      </div>
+
+      <button id="google-signin" class="google-button" type="button">
+        <b>G</b>
+        <span data-i18n="continueGoogle">Continue with Google</span>
+      </button>
+    </div>
+
+    <button
+      id="guest-continue"
+      class="text-link guest-link"
+      type="button"
+      data-i18n="continueGuest"
+    >
+      Continue as guest
+    </button>
+
+    <p id="auth-status" class="status-text" aria-live="polite"></p>
+
+    <button
+      id="sign-out"
+      class="quiet-button"
+      type="button"
+      hidden
+      data-i18n="signOut"
+    >
+      Sign out
+    </button>
+  </section>
+</div>
+
+<!-- FIREBASE -->
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+<!-- MAIN APPLICATION SCRIPTS -->
+
 <script src="script.js"></script>
 <script src="app-enhancements.js"></script>
-</body></html>
+<script src="screen-navigation.js"></script>
+
+</body>
+</html>
