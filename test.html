@@ -1,0 +1,342 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>English Level Test | SpeakUp AI</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      font-family: Arial, sans-serif;
+      background: #f3f6fc;
+      color: #17233b;
+    }
+    .container {
+      max-width: 760px;
+      margin: 30px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 18px;
+      box-shadow: 0 8px 30px rgba(0,0,0,.07);
+    }
+    h1 { text-align: center; color: #315ee8; }
+    .subtitle { text-align: center; color: #64748b; line-height: 1.6; }
+    .progress {
+      height: 9px;
+      background: #e5eaf5;
+      border-radius: 20px;
+      overflow: hidden;
+      margin: 25px 0;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0;
+      background: #315ee8;
+      transition: width .2s;
+    }
+    .question {
+      padding: 20px 0;
+      border-bottom: 1px solid #edf0f5;
+    }
+    .question h3 { font-size: 17px; line-height: 1.5; }
+    .option {
+      display: block;
+      padding: 13px;
+      margin: 9px 0;
+      border: 1px solid #dce3ef;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .option:hover { background: #f2f6ff; }
+    .option input { margin-right: 9px; }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 14px 22px;
+      background: #315ee8;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 22px;
+    }
+    button:hover { background: #244bc4; }
+    button:disabled { background: #a5b4d8; cursor: not-allowed; }
+    .back-link {
+      display: inline-block;
+      margin-top: 20px;
+      color: #315ee8;
+      text-decoration: none;
+    }
+    #result { display: none; }
+    .score {
+      text-align: center;
+      font-size: 34px;
+      font-weight: bold;
+      color: #315ee8;
+      margin: 20px 0;
+    }
+    .level {
+      text-align: center;
+      font-size: 23px;
+      font-weight: bold;
+      margin: 12px 0;
+    }
+    .review {
+      padding: 15px;
+      margin: 12px 0;
+      border-radius: 10px;
+      background: #f5f7fb;
+      line-height: 1.6;
+    }
+    .correct { border-left: 5px solid #16a34a; }
+    .incorrect { border-left: 5px solid #dc2626; }
+    .note {
+      color: #64748b;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-top: 25px;
+    }
+    @media (max-width: 500px) {
+      .container { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section id="test">
+      <h1>English Level Test</h1>
+      <p class="subtitle">
+        Discover your English level with this 10-question test.
+        Choose the best answer for each question.
+      </p>  <div class="progress">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <p id="questionCount">Question 1 of 10</p>
+  <div id="questions"></div>
+
+  <button id="submitButton" type="button">Submit My Answers</button>
+  <p class="note">
+    This test provides an estimated learning level.
+    It is not an official CEFR examination or certificate.
+  </p>
+  <a class="back-link" href="index.html">← Back to SpeakUp AI</a>
+</section>
+
+<section id="result">
+  <h1>Your Test Result</h1>
+  <div class="score" id="score"></div>
+  <div class="level" id="level"></div>
+  <p class="subtitle" id="message"></p>
+  <h2>Answer Review</h2>
+  <div id="review"></div>
+  <button type="button" onclick="location.reload()">Try Again</button>
+  <br>
+  <a class="back-link" href="index.html">← Back to SpeakUp AI</a>
+  <p class="note">
+    Your result is an estimate to help guide your learning.
+    For an official CEFR assessment, take a recognized examination.
+  </p>
+</section>
+
+  </main>  <script>
+    const quiz = [
+      {
+        question: "She _____ to university every day.",
+        options: ["go", "goes", "going", "gone"],
+        answer: 1,
+        explanation: "Use 'goes' with he, she, or it in the present simple."
+      },
+      {
+        question: "What is the opposite of 'expensive'?",
+        options: ["Cheap", "Heavy", "Difficult", "Beautiful"],
+        answer: 0,
+        explanation: "'Cheap' means something does not cost much."
+      },
+      {
+        question: "I _____ my homework yesterday.",
+        options: ["do", "did", "does", "doing"],
+        answer: 1,
+        explanation: "Use 'did' for the past simple."
+      },
+      {
+        question: "Choose the correct sentence.",
+        options: [
+          "He don't like coffee.",
+          "He doesn't likes coffee.",
+          "He doesn't like coffee.",
+          "He not like coffee."
+        ],
+        answer: 2,
+        explanation: "After 'doesn't', use the base form 'like'."
+      },
+      {
+        question: "If I _____ more time, I would learn another language.",
+        options: ["have", "had", "will have", "has"],
+        answer: 1,
+        explanation: "This is the second conditional: If + past simple, would + base verb."
+      },
+      {
+        question: "What does 'generous' mean?",
+        options: [
+          "Always angry",
+          "Willing to give and share",
+          "Very tired",
+          "Unable to speak"
+        ],
+        answer: 1,
+        explanation: "'Generous' describes someone who likes giving and sharing."
+      },
+      {
+        question: "By the time we arrived, the movie _____.",
+        options: [
+          "already starts",
+          "has already started",
+          "had already started",
+          "will already start"
+        ],
+        answer: 2,
+        explanation: "Use the past perfect for an action completed before another past action."
+      },
+      {
+        question: "Which word is closest in meaning to 'meticulous'?",
+        options: ["Careless", "Very careful", "Impatient", "Confused"],
+        answer: 1,
+        explanation: "'Meticulous' means extremely careful about details."
+      },
+      {
+        question: "Despite _____ tired, she continued studying.",
+        options: ["be", "being", "was", "to be"],
+        answer: 1,
+        explanation: "'Despite' is followed by a noun or gerund (-ing form)."
+      },
+      {
+        question: "The proposal was rejected because its benefits were _____ and lacked supporting evidence.",
+        options: ["ambiguous", "ubiquitous", "meticulous", "benevolent"],
+        answer: 0,
+        explanation: "'Ambiguous' means unclear or having more than one possible meaning."
+      }
+    ];
+
+    const questionsContainer = document.getElementById("questions");
+    const progressBar = document.getElementById("progressBar");
+
+    quiz.forEach((item, index) => {
+      const question = document.createElement("div");
+      question.className = "question";
+
+      const heading = document.createElement("h3");
+      heading.textContent = `${index + 1}. ${item.question}`;
+      question.appendChild(heading);
+
+      item.options.forEach((option, optionIndex) => {
+        const label = document.createElement("label");
+        label.className = "option";
+
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = `question-${index}`;
+        radio.value = optionIndex;
+
+        radio.addEventListener("change", updateProgress);
+
+        label.appendChild(radio);
+        label.appendChild(document.createTextNode(option));
+        question.appendChild(label);
+      });
+
+      questionsContainer.appendChild(question);
+    });
+
+    function updateProgress() {
+      const answered = quiz.filter((item, index) =>
+        document.querySelector(`input[name="question-${index}"]:checked`)
+      ).length;
+
+      progressBar.style.width = `${answered * 10}%`;
+      document.getElementById("questionCount").textContent =
+        `Answered ${answered} of 10 questions`;
+    }
+
+    document.getElementById("submitButton").addEventListener("click", () => {
+      const answers = quiz.map((item, index) => {
+        const selected = document.querySelector(
+          `input[name="question-${index}"]:checked`
+        );
+        return selected ? Number(selected.value) : -1;
+      });
+
+      const unanswered = answers.filter(answer => answer === -1).length;
+
+      if (unanswered > 0) {
+        alert(`Please answer all questions. ${unanswered} question(s) remain.`);
+        return;
+      }
+
+      let correctCount = 0;
+
+      quiz.forEach((item, index) => {
+        if (answers[index] === item.answer) correctCount++;
+      });
+
+      const score = correctCount * 10;
+
+      let level;
+      let message;
+
+      if (score <= 40) {
+        level = "Beginner";
+        message = "You are building your English foundation. Keep practicing basic grammar and vocabulary.";
+      } else if (score <= 70) {
+        level = "Intermediate";
+        message = "You have a good foundation. Practice more complex grammar and expand your vocabulary.";
+      } else {
+        level = "Advanced";
+        message = "You demonstrated strong English knowledge. Keep improving your accuracy and expression.";
+      }
+
+      document.getElementById("score").textContent =
+        `${score} / 100`;
+
+      document.getElementById("level").textContent =
+        `Estimated Level: ${level}`;
+
+      document.getElementById("message").textContent = message;
+
+      const review = document.getElementById("review");
+      review.replaceChildren();
+
+      quiz.forEach((item, index) => {
+        const correct = answers[index] === item.answer;
+        const card = document.createElement("div");
+        card.className = `review ${correct ? "correct" : "incorrect"}`;
+
+        const title = document.createElement("strong");
+        title.textContent = `${index + 1}. ${correct ? "Correct" : "Incorrect"}`;
+
+        const question = document.createElement("p");
+        question.textContent = item.question;
+
+        const yourAnswer = document.createElement("p");
+        yourAnswer.textContent =
+          `Your answer: ${answers[index] === -1 ? "No answer" : item.options[answers[index]]}`;
+
+        const correctAnswer = document.createElement("p");
+        correctAnswer.textContent =
+          `Correct answer: ${item.options[item.answer]}`;
+
+        const explanation = document.createElement("p");
+        explanation.textContent = `Explanation: ${item.explanation}`;
+
+        card.append(title, question, yourAnswer, correctAnswer, explanation);
+        review.appendChild(card);
+      });
+
+      document.getElementById("test").style.display = "none";
+      document.getElementById("result").style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  </script></body>
+</html>
