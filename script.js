@@ -1,3 +1,4 @@
+
 "use strict";
 
 // =================================
@@ -151,6 +152,262 @@ function initializeSpeakUp() {
 
     recordLearningDay();
     updateProgressDisplay();
+
+    // =================================
+    // DAILY ENGLISH CHALLENGE
+    // =================================
+
+    const challengeTitle = $("daily-challenge-title");
+    const challengeQuestion = $("daily-challenge-question");
+    const challengeAnswer = $("daily-challenge-answer");
+    const challengeSubmit = $("daily-challenge-submit");
+    const challengeStatus = $("daily-challenge-status");
+
+    const CHALLENGE_COMPLETION_KEY = "speakUpDailyChallengeCompletion";
+
+    const dailyChallenges = {
+        beginner: [
+            {
+                title: "Introduce Yourself",
+                question: "Write 4 to 5 sentences introducing yourself. Include your name, age, where you live, and what you like."
+            },
+            {
+                title: "Describe Your Daily Routine",
+                question: "Write 4 to 5 sentences about your daily routine. What do you do in the morning, afternoon, and evening?"
+            },
+            {
+                title: "Talk About Your Family",
+                question: "Write 4 to 5 sentences about your family. Describe the people in your family and what you enjoy doing together."
+            },
+            {
+                title: "Your Favorite Food",
+                question: "Write 4 to 5 sentences about your favorite food. Explain what it is and why you like it."
+            },
+            {
+                title: "Describe Your Home",
+                question: "Write 4 to 5 sentences describing your home. Mention the rooms and your favorite place in it."
+            },
+            {
+                title: "Your Hobbies",
+                question: "Write 4 to 5 sentences about your hobbies. Explain what you enjoy doing in your free time."
+            },
+            {
+                title: "Talk About Your Best Friend",
+                question: "Write 4 to 5 sentences describing your best friend and the things you like doing together."
+            }
+        ],
+
+        intermediate: [
+            {
+                title: "A Memorable Experience",
+                question: "Write a short paragraph about a memorable experience in your life. Explain what happened and why it was important to you."
+            },
+            {
+                title: "Your Future Goals",
+                question: "Write a paragraph about your future goals. Describe what you want to achieve and how you plan to achieve it."
+            },
+            {
+                title: "Technology in Education",
+                question: "Write a paragraph explaining how technology has changed education. Include at least one advantage and one disadvantage."
+            },
+            {
+                title: "A Place You Want to Visit",
+                question: "Describe a place you would like to visit. Explain why you chose it and what you would do there."
+            },
+            {
+                title: "Learning from Mistakes",
+                question: "Write a paragraph about why mistakes are important for learning. Include an example from your own experience."
+            },
+            {
+                title: "Social Media",
+                question: "Discuss the positive and negative effects of social media on students."
+            },
+            {
+                title: "Healthy Lifestyle",
+                question: "Explain what students can do to maintain a healthy lifestyle while studying."
+            }
+        ],
+
+        advanced: [
+            {
+                title: "The Future of Artificial Intelligence",
+                question: "Write a well-organized paragraph discussing how artificial intelligence may transform education and employment in the future. Support your ideas with examples."
+            },
+            {
+                title: "The Importance of Critical Thinking",
+                question: "Discuss why critical thinking is essential in modern society. Explain how people can develop this skill and apply it in everyday life."
+            },
+            {
+                title: "Technology and Human Relationships",
+                question: "Evaluate how modern technology influences human relationships. Consider both its benefits and its potential drawbacks."
+            },
+            {
+                title: "Environmental Responsibility",
+                question: "Argue whether individuals or governments should carry greater responsibility for protecting the environment. Support your position with reasons."
+            },
+            {
+                title: "Education and Career Success",
+                question: "Analyze the relationship between education and career success. Consider whether academic qualifications are always necessary for professional achievement."
+            },
+            {
+                title: "The Role of Communication",
+                question: "Explain how effective communication contributes to leadership and professional success. Include relevant examples."
+            },
+            {
+                title: "A Changing World",
+                question: "Discuss the most significant change taking place in the world today and evaluate its possible long-term consequences."
+            }
+        ]
+    };
+
+    function getDailyChallenge() {
+        const level = getLearningLevel();
+        const challenges = dailyChallenges[level] || dailyChallenges.intermediate;
+
+        const today = getTodayDate();
+        const dateParts = today.split("-").map(Number);
+
+        // Select a stable challenge for each date.
+        const dateNumber =
+            dateParts[0] * 10000 +
+            dateParts[1] * 100 +
+            dateParts[2];
+
+        const index = dateNumber % challenges.length;
+
+        return challenges[index];
+    }
+
+    function updateDailyChallenge() {
+        if (!challengeTitle || !challengeQuestion) return;
+
+        const challenge = getDailyChallenge();
+
+        challengeTitle.textContent = challenge.title;
+        challengeQuestion.textContent = challenge.question;
+
+        if (challengeAnswer) {
+            challengeAnswer.value = "";
+        }
+
+        if (challengeSubmit) {
+            challengeSubmit.disabled = false;
+            challengeSubmit.textContent = "Submit My Answer";
+        }
+
+        if (challengeStatus) {
+            challengeStatus.textContent =
+                "Write your answer to complete today's challenge.";
+        }
+
+        try {
+            const savedCompletion = JSON.parse(
+                localStorage.getItem(CHALLENGE_COMPLETION_KEY) || "null"
+            );
+
+            if (
+                savedCompletion &&
+                savedCompletion.date === getTodayDate() &&
+                savedCompletion.level === getLearningLevel()
+            ) {
+                if (challengeSubmit) {
+                    challengeSubmit.disabled = true;
+                    challengeSubmit.textContent = "Challenge Completed";
+                }
+
+                if (challengeStatus) {
+                    challengeStatus.textContent =
+                        "Great work! You have already submitted today's challenge.";
+                }
+            }
+        } catch (error) {
+            console.error("Could not load challenge status:", error);
+        }
+    }
+
+    if (challengeSubmit && challengeAnswer) {
+        challengeSubmit.addEventListener("click", async function() {
+            const answer = challengeAnswer.value.trim();
+
+            if (!answer) {
+                if (challengeStatus) {
+                    challengeStatus.textContent =
+                        "Please write your answer before submitting.";
+                }
+
+                challengeAnswer.focus();
+                return;
+            }
+
+            if (requestInProgress) {
+                if (challengeStatus) {
+                    challengeStatus.textContent =
+                        "Please wait for the current AI response.";
+                }
+
+                return;
+            }
+
+            const challenge = getDailyChallenge();
+
+            const challengeMessage =
+                "I am completing today's Daily English Challenge.\n\n" +
+                "Challenge: " + challenge.title + "\n" +
+                "Task: " + challenge.question + "\n\n" +
+                "My answer:\n" + answer + "\n\n" +
+                "Please evaluate my answer as my English teacher. " +
+                "Correct my grammar and vocabulary mistakes, explain the corrections simply, " +
+                "and give me a short encouraging comment. " +
+                "Please do not write a completely new answer instead of reviewing mine.";
+
+            challengeSubmit.disabled = true;
+            challengeSubmit.textContent = "Submitting...";
+
+            if (challengeStatus) {
+                challengeStatus.textContent =
+                    "Sending your answer to your AI teacher...";
+            }
+
+            const success = await sendMessage(challengeMessage, false);
+
+            if (success) {
+                try {
+                    localStorage.setItem(
+                        CHALLENGE_COMPLETION_KEY,
+                        JSON.stringify({
+                            date: getTodayDate(),
+                            level: getLearningLevel()
+                        })
+                    );
+
+                    challengeSubmit.disabled = true;
+                    challengeSubmit.textContent = "Challenge Completed";
+
+                    if (challengeStatus) {
+                        challengeStatus.textContent =
+                            "Well done! Your answer has been reviewed by your AI teacher.";
+                    }
+
+                    challengeAnswer.disabled = true;
+
+                } catch (error) {
+                    console.error("Could not save challenge completion:", error);
+
+                    challengeSubmit.disabled = false;
+                    challengeSubmit.textContent = "Submit My Answer";
+                }
+
+            } else {
+                challengeSubmit.disabled = false;
+                challengeSubmit.textContent = "Try Again";
+
+                if (challengeStatus) {
+                    challengeStatus.textContent =
+                        "Your answer could not be submitted. Please try again.";
+                }
+            }
+        });
+    }
 
     // =================================
     // VOCABULARY EXTRACTION
@@ -552,6 +809,8 @@ function initializeSpeakUp() {
             } catch (error) {
                 console.error("Could not save learning level:", error);
             }
+
+            updateDailyChallenge();
         });
     }
 
@@ -564,6 +823,9 @@ function initializeSpeakUp() {
             ? level
             : "intermediate";
     }
+
+    // Display today's challenge after loading the saved level.
+    updateDailyChallenge();
 
     // =================================
     // SPEECH RECOGNITION
@@ -899,7 +1161,7 @@ function initializeSpeakUp() {
                 ? messageOverride.trim()
                 : userInput.value.trim();
 
-        if (!message || requestInProgress) return;
+        if (!message || requestInProgress) return false;
 
         requestInProgress = true;
         waitingForAI = speakResponse;
@@ -965,6 +1227,8 @@ function initializeSpeakUp() {
                 waitingForAI = false;
             }
 
+            return true;
+
         } catch (error) {
             loadingMessage.remove();
 
@@ -997,6 +1261,8 @@ function initializeSpeakUp() {
                     startConversationListening();
                 }, 1000);
             }
+
+            return false;
 
         } finally {
             clearTimeout(timeout);
