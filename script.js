@@ -80,7 +80,12 @@ function initializeSpeakUp() {
             conversations: 0,
             learningDays: [],
             learnedVocabulary: [],
-            recentConversations: []
+            recentConversations: [],
+            xp: 0,
+            currentStreak: 0,
+            bestStreak: 0,
+            badges: [],
+            xpEvents: []
         };
     }
 
@@ -90,9 +95,13 @@ function initializeSpeakUp() {
 
             if (!saved) return createDefaultProgress();
 
-            const parsed = JSON.parse(saved);
+            const parsed = JSON.parse(saved) || {};
 
+            // Preserve additional fields such as XP and achievements.
             return {
+                ...createDefaultProgress(),
+                ...parsed,
+
                 wordsLearned: Math.max(0, Number(parsed.wordsLearned) || 0),
                 corrections: Math.max(0, Number(parsed.corrections) || 0),
                 conversations: Math.max(0, Number(parsed.conversations) || 0),
@@ -111,7 +120,16 @@ function initializeSpeakUp() {
                     : [],
 
                 recentConversations: Array.isArray(parsed.recentConversations)
-                    ? parsed.recentConversations
+                    ? parsed.recentConversations.slice(0, 10)
+                    : [],
+
+                xp: Math.max(0, Number(parsed.xp) || 0),
+                currentStreak: Math.max(0, Number(parsed.currentStreak) || 0),
+                bestStreak: Math.max(0, Number(parsed.bestStreak) || 0),
+
+                badges: Array.isArray(parsed.badges) ? parsed.badges : [],
+                xpEvents: Array.isArray(parsed.xpEvents)
+                    ? parsed.xpEvents.map(String).slice(-300)
                     : []
             };
 
@@ -150,8 +168,41 @@ function initializeSpeakUp() {
         saveProgress();
     }
 
-    recordLearningDay();
+    // Do not record a learning day just because the app was opened.
     updateProgressDisplay();
+
+    // =================================
+    // XP REWARDS
+    // =================================
+
+    function createActivityId() {
+        if (window.crypto && typeof window.crypto.randomUUID === "function") {
+            return window.crypto.randomUUID();
+        }
+
+        return "activity-" + Date.now() + "-" +
+            Math.random().toString(36).slice(2);
+    }
+
+    function awardLearningXP(amount, reason, eventId) {
+        if (!window.SpeakUpLearning ||
+            typeof window.SpeakUpLearning.awardXP !== "function") {
+            console.warn("SpeakUpLearning is not ready. XP was not awarded.");
+            return false;
+        }
+
+        const awarded = window.SpeakUpLearning.awardXP(
+            amount,
+            reason,
+            eventId
+        );
+
+        // Reload progress so the main script keeps the new XP data.
+        progress = loadProgress();
+        updateProgressDisplay();
+
+        return awarded;
+    }
 
     // =================================
     // DAILY ENGLISH CHALLENGE
@@ -267,7 +318,6 @@ function initializeSpeakUp() {
         const today = getTodayDate();
         const dateParts = today.split("-").map(Number);
 
-        // Select a stable challenge for each date.
         const dateNumber =
             dateParts[0] * 10000 +
             dateParts[1] * 100 +
@@ -288,6 +338,7 @@ function initializeSpeakUp() {
 
         if (challengeAnswer) {
             challengeAnswer.value = "";
+            challengeAnswer.disabled = false;
         }
 
         if (challengeSubmit) {
@@ -313,6 +364,10 @@ function initializeSpeakUp() {
                 if (challengeSubmit) {
                     challengeSubmit.disabled = true;
                     challengeSubmit.textContent = "Challenge Completed";
+                }
+
+                if (challengeAnswer) {
+                    challengeAnswer.disabled = true;
                 }
 
                 if (challengeStatus) {
@@ -372,12 +427,21 @@ function initializeSpeakUp() {
 
             if (success) {
                 try {
+                    const completion = {
+                        date: getTodayDate(),
+                        level: getLearningLevel()
+                    };
+
                     localStorage.setItem(
                         CHALLENGE_COMPLETION_KEY,
-                        JSON.stringify({
-                            date: getTodayDate(),
-                            level: getLearningLevel()
-                        })
+                        JSON.stringify(completion)
+                    );
+
+                    // Award the challenge bonus only once per date and level.
+                    awardLearningXP(
+                        20,
+                        "Daily English Challenge completed",
+                        "daily-challenge-" + completion.date + "-" + completion.level
                     );
 
                     challengeSubmit.disabled = true;
@@ -385,7 +449,7 @@ function initializeSpeakUp() {
 
                     if (challengeStatus) {
                         challengeStatus.textContent =
-                            "Well done! Your answer has been reviewed by your AI teacher.";
+                            "Well done! Your answer has been reviewed. You earned 20 bonus XP!";
                     }
 
                     challengeAnswer.disabled = true;
@@ -540,6 +604,13 @@ function initializeSpeakUp() {
         saveRecentConversation(question, reply);
         recordLearningDay();
         saveProgress();
+
+        // Every successful AI conversation earns 5 XP.
+        awardLearningXP(
+            5,
+            "Successful AI conversation",
+            createActivityId()
+        );
     }
 
     // =================================
@@ -767,19 +838,6 @@ function initializeSpeakUp() {
     makeProgressClickable(wordsCard, showLearnedWords);
     makeProgressClickable(conversationsCard, showRecentConversations);
 
-    // Backup click handling for mobile browsers.
-    document.addEventListener("click", function(event) {
-        const card = event.target.closest(".progress-card");
-
-        if (!card) return;
-
-        if (wordsCard && card === wordsCard) {
-            showLearnedWords();
-        } else if (conversationsCard && card === conversationsCard) {
-            showRecentConversations();
-        }
-    }, true);
-
     // =================================
     // LEARNING LEVEL
     // =================================
@@ -824,7 +882,6 @@ function initializeSpeakUp() {
             : "intermediate";
     }
 
-    // Display today's challenge after loading the saved level.
     updateDailyChallenge();
 
     // =================================
