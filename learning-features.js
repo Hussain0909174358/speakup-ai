@@ -3,7 +3,6 @@
   "use strict";
 
   const STORAGE_KEY = "speakUpLearningProgress";
-
   const $ = (id) => document.getElementById(id);
 
   function getProgress() {
@@ -18,39 +17,31 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
   }
 
-  function todayKey() {
-    const now = new Date();
+  function todayKey(date = new Date()) {
     return [
-      now.getFullYear(),
-      String(now.getMonth() + 1).padStart(2, "0"),
-      String(now.getDate()).padStart(2, "0")
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, "0"),
+      String(date.getDate()).padStart(2, "0")
     ].join("-");
   }
 
-  function updateLearningDay(progress) {
+  function updateStreak(progress) {
     const today = todayKey();
-    const days = Array.isArray(progress.learningDays)
-      ? progress.learningDays
-      : [];
 
-    if (!days.includes(today)) {
-      days.push(today);
+    if (!Array.isArray(progress.learningDays)) {
+      progress.learningDays = [];
     }
 
-    progress.learningDays = [...new Set(days)].sort();
+    if (!progress.learningDays.includes(today)) {
+      progress.learningDays.push(today);
+    }
+
+    progress.learningDays = [...new Set(progress.learningDays)].sort();
 
     let streak = 0;
     const date = new Date();
 
-    while (true) {
-      const key = [
-        date.getFullYear(),
-        String(date.getMonth() + 1).padStart(2, "0"),
-        String(date.getDate()).padStart(2, "0")
-      ].join("-");
-
-      if (!progress.learningDays.includes(key)) break;
-
+    while (progress.learningDays.includes(todayKey(date))) {
       streak++;
       date.setDate(date.getDate() - 1);
     }
@@ -64,58 +55,85 @@
 
   function getBadges(progress) {
     const badges = [];
+    const xp = Number(progress.xp) || 0;
 
-    if ((progress.xp || 0) >= 10) badges.push("first-steps");
-    if ((progress.xp || 0) >= 100) badges.push("fast-learner");
-    if ((progress.xp || 0) >= 500) badges.push("english-star");
+    if (xp >= 10) badges.push("first-steps");
+    if (xp >= 100) badges.push("fast-learner");
+    if (xp >= 500) badges.push("english-star");
 
-    if ((progress.wordsLearned || 0) >= 10) {
+    if ((Number(progress.wordsLearned) || 0) >= 10) {
       badges.push("word-collector");
     }
 
-    if ((progress.corrections || 0) >= 10) {
+    if ((Number(progress.corrections) || 0) >= 10) {
       badges.push("grammar-master");
     }
 
-    if ((progress.bestStreak || 0) >= 3) {
+    if ((Number(progress.bestStreak) || 0) >= 3) {
       badges.push("three-day-streak");
     }
 
-    if ((progress.bestStreak || 0) >= 7) {
+    if ((Number(progress.bestStreak) || 0) >= 7) {
       badges.push("week-warrior");
     }
 
     return badges;
   }
 
-  function awardXP(amount, reason) {
+  function recordActivity(eventId, amount, reason) {
+    if (!eventId || !Number.isFinite(Number(amount)) || Number(amount) <= 0) {
+      return false;
+    }
+
     const progress = getProgress();
 
-    progress.xp = (Number(progress.xp) || 0) + amount;
+    if (!Array.isArray(progress.xpEvents)) {
+      progress.xpEvents = [];
+    }
+
+    if (progress.xpEvents.includes(String(eventId))) {
+      return false;
+    }
+
+    progress.xp = (Number(progress.xp) || 0) + Number(amount);
     progress.lastXPReason = reason || "Learning activity";
 
-    updateLearningDay(progress);
+    progress.xpEvents.push(String(eventId));
+
+    // Keep a limited history to prevent unlimited storage growth.
+    progress.xpEvents = progress.xpEvents.slice(-300);
+
+    updateStreak(progress);
     progress.badges = getBadges(progress);
 
     saveProgress(progress);
     render();
 
-    return progress.xp;
+    return true;
+  }
+
+  function awardXP(amount, reason, eventId) {
+    return recordActivity(
+      eventId,
+      amount,
+      reason
+    );
   }
 
   function render() {
     const progress = getProgress();
 
-    const xp = Number(progress.xp) || 0;
-    const streak = Number(progress.currentStreak) || 0;
-    const badges = getBadges(progress);
-
     const xpElement = $("learning-xp");
     const streakElement = $("learning-streak");
     const badgesElement = $("learning-badges");
 
-    if (xpElement) xpElement.textContent = xp;
-    if (streakElement) streakElement.textContent = streak;
+    if (xpElement) {
+      xpElement.textContent = Number(progress.xp) || 0;
+    }
+
+    if (streakElement) {
+      streakElement.textContent = Number(progress.currentStreak) || 0;
+    }
 
     if (badgesElement) {
       const names = {
@@ -128,21 +146,22 @@
         "week-warrior": "🏆 Week Warrior"
       };
 
+      const badges = getBadges(progress);
+
       badgesElement.innerHTML = badges.length
         ? badges.map((badge) =>
             `<span class="achievement-badge">${names[badge]}</span>`
           ).join("")
         : "<p>Keep learning to earn your first badge!</p>";
     }
-
-    progress.badges = badges;
-    saveProgress(progress);
   }
 
   function addLearningUI() {
     const progressSection = $("progress");
 
-    if (!progressSection || $("learning-achievements")) return;
+    if (!progressSection || $("learning-achievements")) {
+      return;
+    }
 
     const section = document.createElement("section");
     section.id = "learning-achievements";
@@ -175,7 +194,7 @@
       <div id="learning-badges" class="achievement-list"></div>
     `;
 
-    progressSection.insertAdjacentElement("afterend", section);
+    progressSection.appendChild(section);
   }
 
   function addStyles() {
@@ -208,6 +227,7 @@
 
   window.SpeakUpLearning = {
     awardXP,
+    recordActivity,
     render,
     getProgress
   };
@@ -219,7 +239,7 @@
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initialize);
+    document.addEventListener("DOMContentLoaded", initialize, { once: true });
   } else {
     initialize();
   }
