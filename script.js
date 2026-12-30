@@ -2,15 +2,13 @@
 "use strict";
 
 // =================================
-// SPEAKUP AI - MAIN SCRIPT
+// SPEAKUP AI - MAIN SCRIPT 2.0
 // =================================
 
 const API_URL = "https://speakup-ai-jzr7.onrender.com/chat";
 const MAX_HISTORY_MESSAGES = 20;
-
 const $ = (id) => document.getElementById(id);
 
-// Page elements
 const chatBox = $("chat-box");
 const userInput = $("user-input");
 const sendButton = $("send-btn");
@@ -28,6 +26,51 @@ const closeVoiceButton = $("close-voice-btn");
 const endVoiceButton = $("voice-end-btn");
 const muteVoiceButton = $("voice-mute-btn");
 const restartVoiceButton = $("voice-restart-btn");
+
+// =================================
+// SMART CORRECTION CONTROLS
+// =================================
+
+const correctionControls = document.createElement("div");
+correctionControls.id = "smart-correction-controls";
+correctionControls.style.cssText = `
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin:12px 0;
+`;
+
+function createCorrectionButton(id, text) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.id = id;
+    button.textContent = text;
+    button.style.cssText = `
+        padding:10px 14px;
+        border:1px solid rgba(130,110,255,.35);
+        border-radius:10px;
+        background:rgba(105,90,220,.15);
+        color:inherit;
+        cursor:pointer;
+        font:inherit;
+    `;
+    correctionControls.appendChild(button);
+    return button;
+}
+
+const feedbackButton = createCorrectionButton(
+    "request-feedback-btn",
+    "Request Feedback"
+);
+
+const endSessionButton = createCorrectionButton(
+    "end-learning-session-btn",
+    "End Learning Session"
+);
+
+if (sendButton && sendButton.parentElement) {
+    sendButton.insertAdjacentElement("afterend", correctionControls);
+}
 
 if (!chatBox || !userInput || !sendButton) {
     console.error("SpeakUp AI: Required chat elements are missing.");
@@ -67,10 +110,7 @@ function initializeSpeakUp() {
 
     function getTodayDate() {
         const now = new Date();
-        const year = now.getFullYear();
-        const month = String(now.getMonth() + 1).padStart(2, "0");
-        const day = String(now.getDate()).padStart(2, "0");
-        return `${year}-${month}-${day}`;
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     }
 
     function createDefaultProgress() {
@@ -92,47 +132,36 @@ function initializeSpeakUp() {
     function loadProgress() {
         try {
             const saved = localStorage.getItem(PROGRESS_KEY);
-
             if (!saved) return createDefaultProgress();
 
             const parsed = JSON.parse(saved) || {};
 
-            // Preserve additional fields such as XP and achievements.
             return {
                 ...createDefaultProgress(),
                 ...parsed,
-
                 wordsLearned: Math.max(0, Number(parsed.wordsLearned) || 0),
                 corrections: Math.max(0, Number(parsed.corrections) || 0),
                 conversations: Math.max(0, Number(parsed.conversations) || 0),
-
                 learningDays: Array.isArray(parsed.learningDays)
-                    ? [...new Set(parsed.learningDays.filter(
-                        date => typeof date === "string" &&
+                    ? [...new Set(parsed.learningDays.filter(date =>
+                        typeof date === "string" &&
                         /^\d{4}-\d{2}-\d{2}$/.test(date)
                     ))]
                     : [],
-
                 learnedVocabulary: Array.isArray(parsed.learnedVocabulary)
-                    ? parsed.learnedVocabulary.filter(
-                        word => typeof word === "string"
-                    )
+                    ? parsed.learnedVocabulary.filter(word => typeof word === "string")
                     : [],
-
                 recentConversations: Array.isArray(parsed.recentConversations)
                     ? parsed.recentConversations.slice(0, 10)
                     : [],
-
                 xp: Math.max(0, Number(parsed.xp) || 0),
                 currentStreak: Math.max(0, Number(parsed.currentStreak) || 0),
                 bestStreak: Math.max(0, Number(parsed.bestStreak) || 0),
-
                 badges: Array.isArray(parsed.badges) ? parsed.badges : [],
                 xpEvents: Array.isArray(parsed.xpEvents)
                     ? parsed.xpEvents.map(String).slice(-300)
                     : []
             };
-
         } catch (error) {
             console.error("Could not load learning progress:", error);
             return createDefaultProgress();
@@ -154,21 +183,17 @@ function initializeSpeakUp() {
         } catch (error) {
             console.error("Could not save learning progress:", error);
         }
-
         updateProgressDisplay();
     }
 
     function recordLearningDay() {
         const today = getTodayDate();
-
         if (!progress.learningDays.includes(today)) {
             progress.learningDays.push(today);
         }
-
         saveProgress();
     }
 
-    // Do not record a learning day just because the app was opened.
     updateProgressDisplay();
 
     // =================================
@@ -197,10 +222,8 @@ function initializeSpeakUp() {
             eventId
         );
 
-        // Reload progress so the main script keeps the new XP data.
         progress = loadProgress();
         updateProgressDisplay();
-
         return awarded;
     }
 
@@ -218,121 +241,48 @@ function initializeSpeakUp() {
 
     const dailyChallenges = {
         beginner: [
-            {
-                title: "Introduce Yourself",
-                question: "Write 4 to 5 sentences introducing yourself. Include your name, age, where you live, and what you like."
-            },
-            {
-                title: "Describe Your Daily Routine",
-                question: "Write 4 to 5 sentences about your daily routine. What do you do in the morning, afternoon, and evening?"
-            },
-            {
-                title: "Talk About Your Family",
-                question: "Write 4 to 5 sentences about your family. Describe the people in your family and what you enjoy doing together."
-            },
-            {
-                title: "Your Favorite Food",
-                question: "Write 4 to 5 sentences about your favorite food. Explain what it is and why you like it."
-            },
-            {
-                title: "Describe Your Home",
-                question: "Write 4 to 5 sentences describing your home. Mention the rooms and your favorite place in it."
-            },
-            {
-                title: "Your Hobbies",
-                question: "Write 4 to 5 sentences about your hobbies. Explain what you enjoy doing in your free time."
-            },
-            {
-                title: "Talk About Your Best Friend",
-                question: "Write 4 to 5 sentences describing your best friend and the things you like doing together."
-            }
+            { title: "Introduce Yourself", question: "Write 4 to 5 sentences introducing yourself. Include your name, age, where you live, and what you like." },
+            { title: "Describe Your Daily Routine", question: "Write 4 to 5 sentences about your daily routine. What do you do in the morning, afternoon, and evening?" },
+            { title: "Talk About Your Family", question: "Write 4 to 5 sentences about your family. Describe the people in your family and what you enjoy doing together." },
+            { title: "Your Favorite Food", question: "Write 4 to 5 sentences about your favorite food. Explain what it is and why you like it." },
+            { title: "Describe Your Home", question: "Write 4 to 5 sentences describing your home. Mention the rooms and your favorite place in it." },
+            { title: "Your Hobbies", question: "Write 4 to 5 sentences about your hobbies. Explain what you enjoy doing in your free time." },
+            { title: "Talk About Your Best Friend", question: "Write 4 to 5 sentences describing your best friend and the things you like doing together." }
         ],
-
         intermediate: [
-            {
-                title: "A Memorable Experience",
-                question: "Write a short paragraph about a memorable experience in your life. Explain what happened and why it was important to you."
-            },
-            {
-                title: "Your Future Goals",
-                question: "Write a paragraph about your future goals. Describe what you want to achieve and how you plan to achieve it."
-            },
-            {
-                title: "Technology in Education",
-                question: "Write a paragraph explaining how technology has changed education. Include at least one advantage and one disadvantage."
-            },
-            {
-                title: "A Place You Want to Visit",
-                question: "Describe a place you would like to visit. Explain why you chose it and what you would do there."
-            },
-            {
-                title: "Learning from Mistakes",
-                question: "Write a paragraph about why mistakes are important for learning. Include an example from your own experience."
-            },
-            {
-                title: "Social Media",
-                question: "Discuss the positive and negative effects of social media on students."
-            },
-            {
-                title: "Healthy Lifestyle",
-                question: "Explain what students can do to maintain a healthy lifestyle while studying."
-            }
+            { title: "A Memorable Experience", question: "Write a short paragraph about a memorable experience in your life. Explain what happened and why it was important to you." },
+            { title: "Your Future Goals", question: "Write a paragraph about your future goals. Describe what you want to achieve and how you plan to achieve it." },
+            { title: "Technology in Education", question: "Write a paragraph explaining how technology has changed education. Include at least one advantage and one disadvantage." },
+            { title: "A Place You Want to Visit", question: "Describe a place you would like to visit. Explain why you chose it and what you would do there." },
+            { title: "Learning from Mistakes", question: "Write a paragraph about why mistakes are important for learning. Include an example from your own experience." },
+            { title: "Social Media", question: "Discuss the positive and negative effects of social media on students." },
+            { title: "Healthy Lifestyle", question: "Explain what students can do to maintain a healthy lifestyle while studying." }
         ],
-
         advanced: [
-            {
-                title: "The Future of Artificial Intelligence",
-                question: "Write a well-organized paragraph discussing how artificial intelligence may transform education and employment in the future. Support your ideas with examples."
-            },
-            {
-                title: "The Importance of Critical Thinking",
-                question: "Discuss why critical thinking is essential in modern society. Explain how people can develop this skill and apply it in everyday life."
-            },
-            {
-                title: "Technology and Human Relationships",
-                question: "Evaluate how modern technology influences human relationships. Consider both its benefits and its potential drawbacks."
-            },
-            {
-                title: "Environmental Responsibility",
-                question: "Argue whether individuals or governments should carry greater responsibility for protecting the environment. Support your position with reasons."
-            },
-            {
-                title: "Education and Career Success",
-                question: "Analyze the relationship between education and career success. Consider whether academic qualifications are always necessary for professional achievement."
-            },
-            {
-                title: "The Role of Communication",
-                question: "Explain how effective communication contributes to leadership and professional success. Include relevant examples."
-            },
-            {
-                title: "A Changing World",
-                question: "Discuss the most significant change taking place in the world today and evaluate its possible long-term consequences."
-            }
+            { title: "The Future of Artificial Intelligence", question: "Write a well-organized paragraph discussing how artificial intelligence may transform education and employment in the future. Support your ideas with examples." },
+            { title: "The Importance of Critical Thinking", question: "Discuss why critical thinking is essential in modern society. Explain how people can develop this skill and apply it in everyday life." },
+            { title: "Technology and Human Relationships", question: "Evaluate how modern technology influences human relationships. Consider both its benefits and its potential drawbacks." },
+            { title: "Environmental Responsibility", question: "Argue whether individuals or governments should carry greater responsibility for protecting the environment. Support your position with reasons." },
+            { title: "Education and Career Success", question: "Analyze the relationship between education and career success. Consider whether academic qualifications are always necessary for professional achievement." },
+            { title: "The Role of Communication", question: "Explain how effective communication contributes to leadership and professional success. Include relevant examples." },
+            { title: "A Changing World", question: "Discuss the most significant change taking place in the world today and evaluate its possible long-term consequences." }
         ]
     };
 
     function getDailyChallenge() {
-        const level = getLearningLevel();
-        const challenges = dailyChallenges[level] || dailyChallenges.intermediate;
+        const challenges = dailyChallenges[getLearningLevel()] ||
+            dailyChallenges.intermediate;
 
-        const today = getTodayDate();
-        const dateParts = today.split("-").map(Number);
+        const parts = getTodayDate().split("-").map(Number);
+        const dateNumber = parts[0] * 10000 + parts[1] * 100 + parts[2];
 
-        const dateNumber =
-            dateParts[0] * 10000 +
-            dateParts[1] * 100 +
-            dateParts[2];
-
-        const index = dateNumber % challenges.length;
-
-        return challenges[index];
+        return challenges[dateNumber % challenges.length];
     }
 
     function updateDailyChallenge() {
         if (!challengeTitle || !challengeQuestion) return;
 
         const challenge = getDailyChallenge();
-
         challengeTitle.textContent = challenge.title;
         challengeQuestion.textContent = challenge.question;
 
@@ -352,24 +302,18 @@ function initializeSpeakUp() {
         }
 
         try {
-            const savedCompletion = JSON.parse(
+            const saved = JSON.parse(
                 localStorage.getItem(CHALLENGE_COMPLETION_KEY) || "null"
             );
 
-            if (
-                savedCompletion &&
-                savedCompletion.date === getTodayDate() &&
-                savedCompletion.level === getLearningLevel()
-            ) {
+            if (saved &&
+                saved.date === getTodayDate() &&
+                saved.level === getLearningLevel()) {
                 if (challengeSubmit) {
                     challengeSubmit.disabled = true;
                     challengeSubmit.textContent = "Challenge Completed";
                 }
-
-                if (challengeAnswer) {
-                    challengeAnswer.disabled = true;
-                }
-
+                if (challengeAnswer) challengeAnswer.disabled = true;
                 if (challengeStatus) {
                     challengeStatus.textContent =
                         "Great work! You have already submitted today's challenge.";
@@ -380,99 +324,6 @@ function initializeSpeakUp() {
         }
     }
 
-    if (challengeSubmit && challengeAnswer) {
-        challengeSubmit.addEventListener("click", async function() {
-            const answer = challengeAnswer.value.trim();
-
-            if (!answer) {
-                if (challengeStatus) {
-                    challengeStatus.textContent =
-                        "Please write your answer before submitting.";
-                }
-
-                challengeAnswer.focus();
-                return;
-            }
-
-            if (requestInProgress) {
-                if (challengeStatus) {
-                    challengeStatus.textContent =
-                        "Please wait for the current AI response.";
-                }
-
-                return;
-            }
-
-            const challenge = getDailyChallenge();
-
-            const challengeMessage =
-                "I am completing today's Daily English Challenge.\n\n" +
-                "Challenge: " + challenge.title + "\n" +
-                "Task: " + challenge.question + "\n\n" +
-                "My answer:\n" + answer + "\n\n" +
-                "Please evaluate my answer as my English teacher. " +
-                "Correct my grammar and vocabulary mistakes, explain the corrections simply, " +
-                "and give me a short encouraging comment. " +
-                "Please do not write a completely new answer instead of reviewing mine.";
-
-            challengeSubmit.disabled = true;
-            challengeSubmit.textContent = "Submitting...";
-
-            if (challengeStatus) {
-                challengeStatus.textContent =
-                    "Sending your answer to your AI teacher...";
-            }
-
-            const success = await sendMessage(challengeMessage, false);
-
-            if (success) {
-                try {
-                    const completion = {
-                        date: getTodayDate(),
-                        level: getLearningLevel()
-                    };
-
-                    localStorage.setItem(
-                        CHALLENGE_COMPLETION_KEY,
-                        JSON.stringify(completion)
-                    );
-
-                    // Award the challenge bonus only once per date and level.
-                    awardLearningXP(
-                        20,
-                        "Daily English Challenge completed",
-                        "daily-challenge-" + completion.date + "-" + completion.level
-                    );
-
-                    challengeSubmit.disabled = true;
-                    challengeSubmit.textContent = "Challenge Completed";
-
-                    if (challengeStatus) {
-                        challengeStatus.textContent =
-                            "Well done! Your answer has been reviewed. You earned 20 bonus XP!";
-                    }
-
-                    challengeAnswer.disabled = true;
-
-                } catch (error) {
-                    console.error("Could not save challenge completion:", error);
-
-                    challengeSubmit.disabled = false;
-                    challengeSubmit.textContent = "Submit My Answer";
-                }
-
-            } else {
-                challengeSubmit.disabled = false;
-                challengeSubmit.textContent = "Try Again";
-
-                if (challengeStatus) {
-                    challengeStatus.textContent =
-                        "Your answer could not be submitted. Please try again.";
-                }
-            }
-        });
-    }
-
     // =================================
     // VOCABULARY EXTRACTION
     // =================================
@@ -480,27 +331,18 @@ function initializeSpeakUp() {
     function extractVocabularyWords(reply) {
         const text = String(reply || "");
 
-        const vocabularyContext =
-            /\b(vocabulary|new words|words to learn|learn these words|word list|new vocabulary)\b/i
-            .test(text);
+        if (!/\b(vocabulary|new words|words to learn|learn these words|word list|new vocabulary)\b/i.test(text)) {
+            return [];
+        }
 
-        if (!vocabularyContext) return [];
-
-        const lines = text.split(/\n/);
         const words = [];
 
-        for (const line of lines) {
+        for (const line of text.split(/\n/)) {
             const trimmed = line.trim();
 
-            if (!/^(?:\d+[.)]\s+|[-•*]\s+)/.test(trimmed)) {
-                continue;
-            }
+            if (!/^(?:\d+[.)]\s+|[-•*]\s+)/.test(trimmed)) continue;
 
-            let word = trimmed.replace(
-                /^(?:\d+[.)]\s+|[-•*]\s+)/,
-                ""
-            );
-
+            let word = trimmed.replace(/^(?:\d+[.)]\s+|[-•*]\s+)/, "");
             word = word.split(/\s+[—–:]\s+/)[0];
             word = word.split(/\s+-\s+/)[0];
             word = word.split(/\s+\(/)[0];
@@ -512,11 +354,8 @@ function initializeSpeakUp() {
                 .replace(/[.!?]+$/, "")
                 .trim();
 
-            if (
-                word &&
-                word.length <= 60 &&
-                !/^(example|meaning|definition|sentence)\b/i.test(word)
-            ) {
+            if (word && word.length <= 60 &&
+                !/^(example|meaning|definition|sentence)\b/i.test(word)) {
                 words.push(word);
             }
         }
@@ -535,16 +374,15 @@ function initializeSpeakUp() {
             progress.learnedVocabulary = [];
         }
 
-        const existingWords = new Set(
+        const existing = new Set(
             progress.learnedVocabulary.map(word => word.toLowerCase())
         );
 
         for (const word of newWords) {
             const normalized = word.toLowerCase();
-
-            if (!existingWords.has(normalized)) {
+            if (!existing.has(normalized)) {
                 progress.learnedVocabulary.push(word);
-                existingWords.add(normalized);
+                existing.add(normalized);
             }
         }
     }
@@ -554,9 +392,7 @@ function initializeSpeakUp() {
     // =================================
 
     function containsGrammarCorrection(reply) {
-        const text = String(reply || "");
-
-        const correctionPatterns = [
+        const patterns = [
             /\bcorrected sentence\b/i,
             /\bcorrect sentence\b/i,
             /\bthe correct form\b/i,
@@ -569,7 +405,7 @@ function initializeSpeakUp() {
             /\ba more natural way to say\b/i
         ];
 
-        return correctionPatterns.some(pattern => pattern.test(text));
+        return patterns.some(pattern => pattern.test(String(reply || "")));
     }
 
     // =================================
@@ -605,7 +441,6 @@ function initializeSpeakUp() {
         recordLearningDay();
         saveProgress();
 
-        // Every successful AI conversation earns 5 XP.
         awardLearningXP(
             5,
             "Successful AI conversation",
@@ -639,41 +474,38 @@ function initializeSpeakUp() {
         closeProgressModal();
 
         progressModal = document.createElement("div");
-
         progressModal.style.cssText = `
-            position: fixed;
-            inset: 0;
-            z-index: 100000;
-            background: rgba(0, 0, 0, 0.78);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            box-sizing: border-box;
+            position:fixed;
+            inset:0;
+            z-index:100000;
+            background:rgba(0,0,0,.78);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            padding:16px;
+            box-sizing:border-box;
         `;
 
         const panel = document.createElement("div");
-
         panel.style.cssText = `
-            background: #ffffff;
-            color: #222222;
-            width: 100%;
-            max-width: 520px;
-            max-height: 80vh;
-            overflow-y: auto;
-            border-radius: 14px;
-            padding: 20px;
-            box-sizing: border-box;
+            background:#fff;
+            color:#222;
+            width:100%;
+            max-width:520px;
+            max-height:80vh;
+            overflow-y:auto;
+            border-radius:14px;
+            padding:20px;
+            box-sizing:border-box;
         `;
 
         const header = document.createElement("div");
-
         header.style.cssText = `
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 20px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:12px;
+            margin-bottom:20px;
         `;
 
         const heading = document.createElement("h2");
@@ -684,16 +516,14 @@ function initializeSpeakUp() {
         closeButton.type = "button";
         closeButton.textContent = "✕";
         closeButton.setAttribute("aria-label", "Close window");
-
         closeButton.style.cssText = `
-            border: none;
-            background: #eeeeee;
-            border-radius: 8px;
-            padding: 9px 12px;
-            font-size: 17px;
-            cursor: pointer;
+            border:none;
+            background:#eee;
+            border-radius:8px;
+            padding:9px 12px;
+            font-size:17px;
+            cursor:pointer;
         `;
-
         closeButton.addEventListener("click", closeProgressModal);
 
         header.appendChild(heading);
@@ -701,15 +531,12 @@ function initializeSpeakUp() {
         panel.appendChild(header);
         progressModal.appendChild(panel);
 
-        progressModal.addEventListener("click", function(event) {
-            if (event.target === progressModal) {
-                closeProgressModal();
-            }
+        progressModal.addEventListener("click", event => {
+            if (event.target === progressModal) closeProgressModal();
         });
 
         document.body.appendChild(progressModal);
         document.body.style.overflow = "hidden";
-
         document.addEventListener("keydown", handleProgressEscape);
 
         return panel;
@@ -719,7 +546,7 @@ function initializeSpeakUp() {
         const panel = createProgressModal("Words Learned");
         const words = progress.learnedVocabulary || [];
 
-        if (words.length === 0) {
+        if (!words.length) {
             const empty = document.createElement("p");
             empty.textContent = "New words you learn will appear here.";
             empty.style.textAlign = "center";
@@ -728,25 +555,22 @@ function initializeSpeakUp() {
         }
 
         const grid = document.createElement("div");
-
         grid.style.cssText = `
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 10px;
+            display:grid;
+            grid-template-columns:repeat(3,minmax(0,1fr));
+            gap:10px;
         `;
 
-        words.forEach(function(word, index) {
+        words.forEach((word, index) => {
             const item = document.createElement("div");
-
             item.style.cssText = `
-                background: #f0f3f8;
-                border-radius: 8px;
-                padding: 12px 5px;
-                text-align: center;
-                font-size: 14px;
-                overflow-wrap: anywhere;
+                background:#f0f3f8;
+                border-radius:8px;
+                padding:12px 5px;
+                text-align:center;
+                font-size:14px;
+                overflow-wrap:anywhere;
             `;
-
             item.textContent = `${index + 1}. ${word}`;
             grid.appendChild(item);
         });
@@ -758,22 +582,21 @@ function initializeSpeakUp() {
         const panel = createProgressModal("Recent Conversations");
         const conversations = progress.recentConversations || [];
 
-        if (conversations.length === 0) {
+        if (!conversations.length) {
             const empty = document.createElement("p");
             empty.textContent = "Your recent conversations will appear here.";
             panel.appendChild(empty);
             return;
         }
 
-        conversations.forEach(function(conversation, index) {
+        conversations.forEach((conversation, index) => {
             const item = document.createElement("div");
-
             item.style.cssText = `
-                background: #f0f3f8;
-                border-radius: 9px;
-                padding: 12px;
-                margin-bottom: 12px;
-                overflow-wrap: anywhere;
+                background:#f0f3f8;
+                border-radius:9px;
+                padding:12px;
+                margin-bottom:12px;
+                overflow-wrap:anywhere;
             `;
 
             const number = document.createElement("strong");
@@ -792,11 +615,7 @@ function initializeSpeakUp() {
             answer.textContent = "AI Teacher: " + (conversation.answer || "");
             answer.style.whiteSpace = "pre-wrap";
 
-            item.appendChild(number);
-            item.appendChild(date);
-            item.appendChild(question);
-            item.appendChild(answer);
-
+            item.append(number, date, question, answer);
             panel.appendChild(item);
         });
     }
@@ -814,12 +633,12 @@ function initializeSpeakUp() {
         element.setAttribute("tabindex", "0");
         element.setAttribute("aria-label", "View details");
 
-        element.addEventListener("click", function(event) {
+        element.addEventListener("click", event => {
             event.preventDefault();
             callback();
         });
 
-        element.addEventListener("keydown", function(event) {
+        element.addEventListener("keydown", event => {
             if (event.key === "Enter" || event.key === " ") {
                 event.preventDefault();
                 callback();
@@ -848,10 +667,9 @@ function initializeSpeakUp() {
         if (!learningLevel) return;
 
         try {
-            const savedLevel = localStorage.getItem(SAVED_LEVEL_KEY);
-
-            if (["beginner", "intermediate", "advanced"].includes(savedLevel)) {
-                learningLevel.value = savedLevel;
+            const saved = localStorage.getItem(SAVED_LEVEL_KEY);
+            if (["beginner", "intermediate", "advanced"].includes(saved)) {
+                learningLevel.value = saved;
             }
         } catch (error) {
             console.error("Could not load saved learning level:", error);
@@ -859,18 +677,6 @@ function initializeSpeakUp() {
     }
 
     loadSavedLearningLevel();
-
-    if (learningLevel) {
-        learningLevel.addEventListener("change", function() {
-            try {
-                localStorage.setItem(SAVED_LEVEL_KEY, learningLevel.value);
-            } catch (error) {
-                console.error("Could not save learning level:", error);
-            }
-
-            updateDailyChallenge();
-        });
-    }
 
     function getLearningLevel() {
         const level = learningLevel
@@ -880,6 +686,17 @@ function initializeSpeakUp() {
         return ["beginner", "intermediate", "advanced"].includes(level)
             ? level
             : "intermediate";
+    }
+
+    if (learningLevel) {
+        learningLevel.addEventListener("change", function() {
+            try {
+                localStorage.setItem(SAVED_LEVEL_KEY, learningLevel.value);
+            } catch (error) {
+                console.error("Could not save learning level:", error);
+            }
+            updateDailyChallenge();
+        });
     }
 
     updateDailyChallenge();
@@ -973,8 +790,7 @@ function initializeSpeakUp() {
             : String(message || "");
 
         paragraph.textContent =
-            (sender === "user" ? "You: " : "AI Teacher: ") +
-            formatted;
+            (sender === "user" ? "You: " : "AI Teacher: ") + formatted;
 
         paragraph.style.whiteSpace = "pre-wrap";
         paragraph.style.lineHeight = "1.8";
@@ -1009,6 +825,8 @@ function initializeSpeakUp() {
 
     function updateControls() {
         if (sendButton) sendButton.disabled = requestInProgress;
+        if (feedbackButton) feedbackButton.disabled = requestInProgress;
+        if (endSessionButton) endSessionButton.disabled = requestInProgress;
 
         const recognitionBusy =
             recognitionStarting || recognitionMode !== null;
@@ -1212,7 +1030,11 @@ function initializeSpeakUp() {
     // SEND MESSAGE TO AI
     // =================================
 
-    async function sendMessage(messageOverride, speakResponse = false) {
+    async function sendMessage(
+        messageOverride,
+        speakResponse = false,
+        options = {}
+    ) {
         const message =
             typeof messageOverride === "string"
                 ? messageOverride.trim()
@@ -1220,14 +1042,20 @@ function initializeSpeakUp() {
 
         if (!message || requestInProgress) return false;
 
+        const mode = options.mode || "conversation";
+        const sessionEnded = options.sessionEnded === true;
+        const addToHistory = options.addToHistory !== false;
+
         requestInProgress = true;
         waitingForAI = speakResponse;
 
-        addMessage(message, "user");
+        if (addToHistory) {
+            addMessage(message, "user");
+        }
+
         userInput.value = "";
 
         const loadingMessage = addMessage("Thinking...", "ai");
-
         updateControls();
 
         const controller = new AbortController();
@@ -1243,9 +1071,11 @@ function initializeSpeakUp() {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    message: message,
-                    history: history,
-                    level: getLearningLevel()
+                    message,
+                    history,
+                    level: getLearningLevel(),
+                    mode,
+                    sessionEnded
                 }),
                 signal: controller.signal
             });
@@ -1265,16 +1095,27 @@ function initializeSpeakUp() {
             loadingMessage.remove();
             addMessage(data.reply, "ai");
 
-            history.push(
-                { role: "user", parts: [{ text: message }] },
-                { role: "model", parts: [{ text: data.reply }] }
-            );
+            // Feedback prompts and feedback replies are not added
+            // to the student's conversation history.
+            if (addToHistory) {
+                history.push(
+                    { role: "user", parts: [{ text: message }] },
+                    { role: "model", parts: [{ text: data.reply }] }
+                );
 
-            if (history.length > MAX_HISTORY_MESSAGES) {
-                history = history.slice(-MAX_HISTORY_MESSAGES);
+                if (history.length > MAX_HISTORY_MESSAGES) {
+                    history = history.slice(-MAX_HISTORY_MESSAGES);
+                }
             }
 
-            recordSuccessfulLearning(message, data.reply);
+            // Feedback requests must not generate XP or fake conversations.
+            if (options.recordLearning !== false) {
+                recordSuccessfulLearning(message, data.reply);
+            }
+
+            if (options.clearHistoryAfterSuccess === true) {
+                history = [];
+            }
 
             if (speakResponse) {
                 requestInProgress = false;
@@ -1326,6 +1167,90 @@ function initializeSpeakUp() {
             requestInProgress = false;
             updateControls();
         }
+    }
+
+    // =================================
+    // SMART CORRECTION EVENTS
+    // =================================
+
+    if (feedbackButton) {
+        feedbackButton.addEventListener("click", async function() {
+            if (requestInProgress) return;
+
+            if (history.length === 0) {
+                addMessage(
+                    "Start a conversation first, then request feedback.",
+                    "ai"
+                );
+                return;
+            }
+
+            await sendMessage(
+                "Please review my conversation and give me feedback on my English.",
+                false,
+                {
+                    mode: "feedback",
+                    recordLearning: false,
+                    addToHistory: false
+                }
+            );
+        });
+    }
+
+    async function endLearningSession(closeVoiceAfter = false) {
+        if (requestInProgress) return;
+
+        if (history.length === 0) {
+            addMessage(
+                "There is no learning session to review yet.",
+                "ai"
+            );
+
+            if (closeVoiceAfter) closeVoiceScreen();
+            return;
+        }
+
+        if (voiceSessionActive) {
+            waitingForAI = true;
+            stopRecognition();
+
+            if ("speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+            }
+
+            setVoiceState("", "Preparing your learning summary...");
+        }
+
+        const success = await sendMessage(
+            "Please end this learning session and give me my learning summary.",
+            false,
+            {
+                mode: "feedback",
+                sessionEnded: true,
+                recordLearning: false,
+                addToHistory: false,
+                clearHistoryAfterSuccess: true
+            }
+        );
+
+        if (success) {
+            setStatus("Your learning session has ended.");
+
+            if (closeVoiceAfter) {
+                closeVoiceScreen();
+            } else if (voiceSessionActive) {
+                setVoiceState("", "Your learning session has ended.");
+            }
+        } else if (voiceSessionActive) {
+            waitingForAI = false;
+            setVoiceState("", "Could not end session. Please try again.");
+        }
+    }
+
+    if (endSessionButton) {
+        endSessionButton.addEventListener("click", function() {
+            endLearningSession(false);
+        });
     }
 
     // =================================
@@ -1516,8 +1441,11 @@ function initializeSpeakUp() {
         closeVoiceButton.addEventListener("click", closeVoiceScreen);
     }
 
+    // End voice button now requests a session summary.
     if (endVoiceButton) {
-        endVoiceButton.addEventListener("click", closeVoiceScreen);
+        endVoiceButton.addEventListener("click", function() {
+            endLearningSession(true);
+        });
     }
 
     if (muteVoiceButton) {
@@ -1562,7 +1490,6 @@ function initializeSpeakUp() {
             }
 
             stopRecognition();
-
             setVoiceState("", "Restarting microphone...");
 
             recognitionRetryTimer = setTimeout(
@@ -1604,6 +1531,99 @@ function initializeSpeakUp() {
     });
 
     // =================================
+    // DAILY CHALLENGE SUBMISSION
+    // =================================
+
+    if (challengeSubmit && challengeAnswer) {
+        challengeSubmit.addEventListener("click", async function() {
+            const answer = challengeAnswer.value.trim();
+
+            if (!answer) {
+                if (challengeStatus) {
+                    challengeStatus.textContent =
+                        "Please write your answer before submitting.";
+                }
+                challengeAnswer.focus();
+                return;
+            }
+
+            if (requestInProgress) {
+                if (challengeStatus) {
+                    challengeStatus.textContent =
+                        "Please wait for the current AI response.";
+                }
+                return;
+            }
+
+            const challenge = getDailyChallenge();
+
+            const challengeMessage =
+                "I am completing today's Daily English Challenge.\n\n" +
+                "Challenge: " + challenge.title + "\n" +
+                "Task: " + challenge.question + "\n\n" +
+                "My answer:\n" + answer + "\n\n" +
+                "Please evaluate my answer as my English teacher. " +
+                "Correct my grammar and vocabulary mistakes, explain the corrections simply, " +
+                "and give me a short encouraging comment. " +
+                "Please do not write a completely new answer instead of reviewing mine.";
+
+            challengeSubmit.disabled = true;
+            challengeSubmit.textContent = "Submitting...";
+
+            if (challengeStatus) {
+                challengeStatus.textContent =
+                    "Sending your answer to your AI teacher...";
+            }
+
+            const success = await sendMessage(challengeMessage, false);
+
+            if (success) {
+                try {
+                    const completion = {
+                        date: getTodayDate(),
+                        level: getLearningLevel()
+                    };
+
+                    localStorage.setItem(
+                        CHALLENGE_COMPLETION_KEY,
+                        JSON.stringify(completion)
+                    );
+
+                    awardLearningXP(
+                        20,
+                        "Daily English Challenge completed",
+                        "daily-challenge-" +
+                        completion.date + "-" + completion.level
+                    );
+
+                    challengeSubmit.disabled = true;
+                    challengeSubmit.textContent = "Challenge Completed";
+
+                    if (challengeStatus) {
+                        challengeStatus.textContent =
+                            "Well done! Your answer has been reviewed. You earned 20 bonus XP!";
+                    }
+
+                    challengeAnswer.disabled = true;
+
+                } catch (error) {
+                    console.error("Could not save challenge completion:", error);
+                    challengeSubmit.disabled = false;
+                    challengeSubmit.textContent = "Submit My Answer";
+                }
+            } else {
+                challengeSubmit.disabled = false;
+                challengeSubmit.textContent = "Try Again";
+
+                if (challengeStatus) {
+                    challengeStatus.textContent =
+                        "Your answer could not be submitted. Please try again.";
+                }
+            }
+        });
+    }
+
+    // =================================
     // CLEANUP
     // =================================
 
@@ -1617,5 +1637,5 @@ function initializeSpeakUp() {
 
     updateControls();
 
-    console.log("SpeakUp AI script loaded successfully.");
+    console.log("SpeakUp AI Smart Correction 2.0 loaded successfully.");
 }
